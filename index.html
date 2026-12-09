@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>介護福祉士 専門用語帳</title>
+<meta name="claude:search" content="介護福祉士国家試験の専門用語1,197語を日本語とシンハラ語で覚える単語帳アプリ。カードをめくって読み方と意味を確認し、覚えた・まだを記録できる。シンハラ語の意味・日本語・読み方の5択クイズ、検索できる一覧、分野ごとの進捗表示がある。Japanese–Sinhala care work vocabulary flashcards.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+Sinhala:wght@400;600&display=swap">
+<style>
+
+/* 構成: 1カラムのアプリ。上にタイトルと進捗、中央に画面、下に固定タブ。主役は漢字ドリルの田字格を使った漢字カード。 */
+:root{
+  --bg:#EEF1F0; --surface:#FFFFFF; --surface-2:#F5F7F6; --ink:#18212B; --muted:#56626D; --line:#D3DAD7;
+  --accent:#2A4A8D; --accent-ink:#FFFFFF; --accent-soft:#E3EAF8;
+  --ok:#1D7451; --ok-soft:#DDF1E7; --warn:#A85A07; --warn-soft:#FBEBD3; --bad:#B02F2A; --bad-soft:#FADBD8;
+  --guide:#E2B1AA; --guide-strong:#C98B82;
+  --shadow:0 6px 20px rgba(24,33,43,.10);
+  --f-kanji:"Klee One","Hiragino Mincho ProN","Yu Mincho",serif;
+  --f-body:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;
+  --f-si:"Noto Sans Sinhala","Iskoola Pota","Nirmala UI",sans-serif;
+  --nav-h:64px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151A; --surface:#182027; --surface-2:#1E2830; --ink:#E7ECEF; --muted:#9CA8B2; --line:#2E3A44;
+    --accent:#8DAEF2; --accent-ink:#0C1626; --accent-soft:#1F2B45;
+    --ok:#62CDA0; --ok-soft:#17372B; --warn:#E8A552; --warn-soft:#3B2C14; --bad:#F09089; --bad-soft:#3E1E1D;
+    --guide:#6B4742; --guide-strong:#8E5F58; --shadow:0 6px 20px rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151A; --surface:#182027; --surface-2:#1E2830; --ink:#E7ECEF; --muted:#9CA8B2; --line:#2E3A44;
+  --accent:#8DAEF2; --accent-ink:#0C1626; --accent-soft:#1F2B45;
+  --ok:#62CDA0; --ok-soft:#17372B; --warn:#E8A552; --warn-soft:#3B2C14; --bad:#F09089; --bad-soft:#3E1E1D;
+  --guide:#6B4742; --guide-strong:#8E5F58; --shadow:0 6px 20px rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--ink); font-family:var(--f-body); font-size:16px; line-height:1.6;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-block:14px calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 28px);
+}
+.app{max-width:560px;margin-inline:auto;display:grid;gap:14px;min-width:0}
+h1,h2,h3,p{margin:0}
+button,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+[lang="ja"]{font-family:var(--f-body)}
+
+/* header */
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-end;justify-content:space-between}
+.top h1{font-family:var(--f-kanji);font-weight:600;font-size:1.65rem;line-height:1.2;letter-spacing:.02em}
+.top .sub{color:var(--muted);font-size:.875rem}
+.mini{text-align:right;font-size:.875rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.mini b{font-size:1.25rem;color:var(--ink)}
+.thin{height:6px;border-radius:3px;background:var(--line);overflow:hidden;display:flex}
+.thin i{display:block;height:100%;background:var(--ok);transition:width .3s}
+
+/* generic */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:14px;min-width:0}
+.h2{font-size:1.125rem;font-weight:700;line-height:1.4}
+.lead{color:var(--muted);font-size:.9375rem}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.btn{min-height:48px;padding:0 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);font-weight:700;cursor:pointer}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:transparent;color:var(--muted);font-weight:500}
+.btn.danger{border-color:var(--bad);color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:default}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.8125rem;font-weight:700;border:1.5px solid var(--line);color:var(--muted)}
+.badge.ok{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.badge.warn{border-color:var(--warn);color:var(--warn);background:var(--warn-soft)}
+.empty,.done{text-align:center;justify-items:center;padding-block:28px}
+
+/* filters */
+.filters{display:grid;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;font-weight:500}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.selrow{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.selrow label{font-size:.875rem;color:var(--muted)}
+.sel{display:flex;align-items:center;gap:8px}
+select{min-height:44px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface)}
+.matchn{margin-left:auto;font-size:.875rem;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* tiji (kanji drill grid) */
+.tiji{--s:120px;position:relative;display:grid;place-items:center;width:var(--s);height:var(--s);flex:none;
+  border:2px solid var(--guide-strong);background:var(--surface);max-width:100%}
+.tiji::before,.tiji::after{content:"";position:absolute;pointer-events:none}
+.tiji::before{left:50%;top:0;bottom:0;border-left:1.5px dashed var(--guide)}
+.tiji::after{top:50%;left:0;right:0;border-top:1.5px dashed var(--guide)}
+.tiji .kz{position:relative;z-index:1;font-family:var(--f-kanji);font-weight:600;font-size:calc(var(--s)*.72);line-height:1;color:var(--ink)}
+.tiji.lg{--s:min(64vw,236px)}
+.tiji.sm{--s:104px}
+.tiji.xs{--s:60px}
+
+/* study card */
+.card-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.875rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.face{display:grid;justify-items:center;gap:12px;width:100%;padding:6px 0;background:none;border:0;cursor:pointer;color:inherit;text-align:center;border-radius:12px}
+.face .tap{font-size:.9375rem;color:var(--muted)}
+.face.is-open{grid-template-columns:auto 1fr;justify-items:start;align-items:center;gap:16px;text-align:left}
+.info{display:grid;gap:8px;min-width:0}
+.word{font-family:var(--f-kanji);font-weight:600;font-size:1.75rem;line-height:1.9;overflow-wrap:anywhere}
+.word rt{font-family:var(--f-body);font-weight:500;font-size:.8125rem;color:var(--muted)}
+.rds{display:flex;flex-wrap:wrap;gap:6px 14px}
+.rd{display:inline-flex;gap:6px;align-items:baseline;font-size:1.0625rem}
+.rd b{font-size:.75rem;font-weight:700;color:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:0 5px;line-height:1.5}
+.facts{margin:0;display:grid;gap:12px;border-top:1px solid var(--line);padding-top:14px}
+.facts>div{display:grid;gap:2px;min-width:0}
+.facts dt{font-size:.75rem;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+.facts dd{margin:0;overflow-wrap:anywhere}
+.facts .si{font-family:var(--f-si);font-size:1.25rem;line-height:1.8}
+.facts .core{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.kz2{font-family:var(--f-kanji);font-weight:600;font-size:2.5rem;line-height:1}
+.pager{display:flex;justify-content:space-between;gap:10px}
+.actions{position:sticky;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 10px);z-index:5;display:grid;grid-template-columns:1fr 1fr;gap:10px;
+  padding:10px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.actions.one{grid-template-columns:1fr}
+.actions .btn{min-height:56px;font-size:1.125rem}
+.btn.again{border-color:var(--warn);color:var(--warn);background:var(--warn-soft)}
+.btn.known{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+
+/* quiz */
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.qhead{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;font-size:.875rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.prompt{font-size:.9375rem;color:var(--muted)}
+.qword{font-family:var(--f-kanji);font-weight:600;font-size:2.5rem;line-height:1.9;text-align:center;padding:10px 8px;background:var(--surface-2);border-radius:12px;overflow-wrap:anywhere}
+.qword rt{font-family:var(--f-body);font-weight:500;font-size:.875rem;color:var(--muted)}
+.choices{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.choice{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);text-align:left;cursor:pointer;font-size:1.25rem}
+.choice:hover:not(:disabled){border-color:var(--accent)}
+.choice .n{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line);font-size:.875rem;font-weight:700;color:var(--muted)}
+.choice .t{flex:1;min-width:0;overflow-wrap:anywhere}
+.choice .t.si{font-family:var(--f-si);font-size:1.125rem;line-height:1.7}
+.choice .mark{flex:none;font-size:.8125rem;font-weight:700}
+.choice:disabled{color:var(--ink);cursor:default}
+.choice.is-correct{border-color:var(--ok);background:var(--ok-soft)}
+.choice.is-correct .mark{color:var(--ok)}
+.choice.is-wrong{border-color:var(--bad);background:var(--bad-soft)}
+.choice.is-wrong .mark{color:var(--bad)}
+.fb h3{font-size:1.125rem}
+.fb.ok{border-color:var(--ok)}
+.fb.ok h3{color:var(--ok)}
+.fb.bad{border-color:var(--bad)}
+.fb.bad h3{color:var(--bad)}
+.score{font-family:var(--f-kanji);font-weight:600;font-size:3.25rem;line-height:1.2;text-align:center}
+.score small{font-size:1.25rem;color:var(--muted)}
+.wl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.wl li{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:10px 12px;background:var(--surface-2);border-radius:10px}
+.wl .w{font-family:var(--f-kanji);font-weight:600;font-size:1.25rem}
+.wl .si{font-family:var(--f-si);color:var(--muted)}
+
+/* add */
+label.fl{font-weight:700;font-size:.9375rem}
+textarea{width:100%;min-height:170px;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface-2);resize:vertical;white-space:pre;overflow:auto;font-size:.9375rem;line-height:1.6}
+.tpl{overflow-x:auto;background:var(--surface-2);border:1px solid var(--line);border-radius:12px}
+.tpl pre{margin:0;padding:12px;font-family:var(--f-body);font-size:.8125rem;line-height:1.7;white-space:pre}
+.msg{padding:12px 14px;border-radius:12px;font-size:.9375rem;border:1.5px solid var(--line)}
+.msg.ok{border-color:var(--ok);background:var(--ok-soft)}
+.msg.warn{border-color:var(--warn);background:var(--warn-soft)}
+.msg ul{margin:6px 0 0;padding-left:20px}
+.added{display:flex;flex-wrap:wrap;gap:8px}
+.added span{padding:4px 12px;border-radius:8px;background:var(--surface-2);border:1px solid var(--line);font-family:var(--f-kanji);font-weight:600}
+
+/* progress */
+.big{display:flex;align-items:baseline;gap:8px;font-variant-numeric:tabular-nums}
+.big b{font-family:var(--f-kanji);font-size:3rem;line-height:1.1}
+.big span{color:var(--muted)}
+.bar{height:16px;border-radius:8px;background:var(--line);overflow:hidden;display:flex}
+.bar i{display:block;height:100%;transition:width .3s}
+.bar .k{background:var(--ok)}
+.bar .a{background:var(--warn)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.875rem;color:var(--muted)}
+.legend b{color:var(--ink);font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--line)}
+.dot.k{background:var(--ok)}
+.dot.a{background:var(--warn)}
+.prow{display:grid;gap:4px}
+.prow .l{display:flex;justify-content:space-between;font-size:.9375rem;font-variant-numeric:tabular-nums}
+.prow .bar{height:10px}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}
+.cell{position:relative;aspect-ratio:1;max-width:100%;border:1px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer;
+  font-family:var(--f-kanji);font-weight:600;font-size:1.25rem;line-height:1;padding:0;display:grid;place-items:center}
+.cell.k{background:var(--ok-soft);border-color:var(--ok)}
+.cell.a{background:var(--warn-soft);border-color:var(--warn)}
+.cell.k::after,.cell.a::after{position:absolute;top:1px;right:3px;font-family:var(--f-body);font-size:.625rem;font-weight:700}
+.cell.k::after{content:"\2713";color:var(--ok)}
+.cell.a::after{content:"\2026";color:var(--warn)}
+.note{font-size:.8125rem;color:var(--muted)}
+
+/* nav + toast */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-bottom:env(safe-area-inset-bottom, 0px)}
+.nav-in{max-width:560px;margin-inline:auto;display:grid;grid-template-columns:repeat(4,1fr)}
+.nav button{position:relative;height:var(--nav-h);background:none;border:0;cursor:pointer;font-size:1rem;font-weight:500;color:var(--muted)}
+.nav button[aria-current="page"]{color:var(--accent);font-weight:700}
+.nav button[aria-current="page"]::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 84px);z-index:30;max-width:calc(100% - 32px);
+  padding:10px 16px;border-radius:12px;background:var(--ink);color:var(--bg);font-size:.9375rem;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+@media (prefers-reduced-motion: reduce){*{transition:none !important}}
+@media (max-width:380px){.face.is-open{grid-template-columns:1fr;justify-items:center;text-align:center}.tiji.sm{--s:96px}.word{font-size:1.5rem}}
+
+/* ---- 用語帳 追加分 ---- */
+.term{font-family:var(--f-kanji);font-weight:600;font-size:clamp(1.9rem,9vw,2.75rem);line-height:1.5;text-align:center;overflow-wrap:anywhere;word-break:normal}
+.term.long{font-size:clamp(1.45rem,6.5vw,2rem)}
+.front{display:grid;justify-items:center;gap:10px;width:100%;padding:18px 6px;background:var(--surface-2);border:0;border-radius:14px;cursor:pointer;color:inherit;text-align:center;min-height:170px;align-content:center}
+.front .tap{font-size:.9375rem;color:var(--muted)}
+.front .si-big{font-family:var(--f-si);font-size:1.5rem;line-height:1.7;font-weight:600}
+.yomi{font-size:1.125rem;color:var(--accent);font-weight:700;letter-spacing:.04em}
+.catline{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tag{display:inline-block;padding:1px 9px;border-radius:6px;font-size:.75rem;font-weight:700;background:var(--accent-soft);color:var(--accent)}
+.tag.f{background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
+.ref{font-size:.9375rem}
+.ref a{color:var(--accent);font-weight:700;text-decoration:underline;cursor:pointer}
+.say{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;font-weight:700;font-size:.875rem;color:var(--muted)}
+.say:hover{border-color:var(--accent);color:var(--accent)}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.qword .yomi{display:block;font-family:var(--f-body);font-size:1rem}
+.qsi{font-family:var(--f-si);font-weight:600;font-size:1.5rem;line-height:1.7;text-align:center;padding:14px 8px;background:var(--surface-2);border-radius:12px}
+.choice .t.jp{font-family:var(--f-kanji);font-weight:600}
+.search{width:100%;min-height:48px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);font:inherit}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.list li button{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:pointer;color:inherit}
+.list .w{font-family:var(--f-kanji);font-weight:600;font-size:1.125rem}
+.list .y{font-size:.8125rem;color:var(--muted)}
+.list .s{grid-column:1/-1;font-family:var(--f-si);color:var(--ink);font-size:.9375rem;line-height:1.6}
+.list .st{font-size:.75rem;font-weight:700;align-self:start}
+.list .st.k{color:var(--ok)} .list .st.a{color:var(--warn)}
+.more{justify-self:center}
+.prow button{all:unset;cursor:pointer;display:grid;gap:4px}
+.prow button:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.fieldh{font-size:.9375rem;font-weight:700;margin-top:6px}
+.seg2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg2 .lab{font-size:.875rem;color:var(--muted)}
+.disc{font-size:.8125rem;color:var(--muted);line-height:1.7}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div>
+      <h1>介護福祉士 専門用語帳</h1>
+      <p class="sub" id="sub"></p>
+    </div>
+    <div class="mini">覚えた <b id="hk">0</b> / <span id="ht">0</span></div>
+  </header>
+  <div class="thin" role="presentation"><i id="hbar" style="width:0%"></i></div>
+  <main id="view" tabindex="-1"></main>
+</div>
+
+<nav class="nav" aria-label="メニュー">
+  <div class="nav-in">
+    <button type="button" data-act="tab" data-v="study">学習</button>
+    <button type="button" data-act="tab" data-v="quiz">クイズ</button>
+    <button type="button" data-act="tab" data-v="list">一覧</button>
+    <button type="button" data-act="tab" data-v="progress">進捗</button>
+  </div>
+</nav>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script type="application/json" id="seed">{"cats":[["原理・視点",0],["状況",0],["制度",0],["サービス",0],["ICF（国際生活機能分類）",0],["福祉用具",0],["多職種連携",0],["リスクマネジメント",0],["コミュニケーション",1],["体位",1],["移動・移乗",1],["食事",1],["栄養",1],["入浴・整容",1],["排泄",1],["睡眠",1],["終末期",1],["介護過程",1],["感染対策",1],["記録",1],["医療",2],["からだの構造",2],["からだの機能",2],["病気・けが",2],["症状・病態",2],["治療",2],["治療・薬",2],["認知症",2],["障害",2],["麻痺",2],["感染症",2],["心理",2],["医療機器・器具",2],["その他",3]],"terms":[[0,"IADL（⇒手段的日常生活動作）","あいえーでぃーえる","උපකරණ භාවිත දෛනික ජීවන ක්‍රියා"],[0,"アウトリーチ","","ළඟා වී සේවා සැපයීම (අවශ්‍ය අය වෙත යාම)"],[0,"アクティビティ","","ක්‍රියාකාරකම්"],[0,"アドボカシー（⇒権利擁護）","","අයිතිවාසිකම් වෙනුවෙන් පෙනී සිටීම"],[0,"意思決定支援","いしけっていしえん","තීරණ ගැනීමට සහාය"],[0,"一部介助","いちぶかいじょ","අර්ධ සහාය"],[0,"インフォーマル・ケア","","අවිධිමත් රැකවරණය (පවුල, අසල්වැසියන්)"],[0,"ウエルビーイング","","යහපැවැත්ම"],[0,"営利","えいり","ලාභ ඉපැයීම"],[0,"ADL（⇒日常生活動作）","えーでぃーえる","දෛනික ජීවන ක්‍රියා"],[0,"エンパワメント","","බලගැන්වීම"],[0,"価値観","かちかん","වටිනාකම් පිළිබඳ අදහස / සාරධර්ම"],[0,"家庭","かてい","නිවස / පවුල"],[0,"基本的人権","きほんてきじんけん","මූලික මානව හිමිකම්"],[0,"QOL（⇒生活の質）","きゅーおーえる","ජීවන ගුණාත්මකභාවය"],[0,"共助","きょうじょ","අන්‍යෝන්‍ය සහාය (රක්ෂණය වැනි)"],[0,"共生社会","きょうせいしゃかい","සියල්ලන් ඇතුළත් සමාජය"],[0,"権利侵害","けんりしんがい","අයිතිවාසිකම් උල්ලංඝනය"],[0,"権利擁護（⇒アドボカシー）","けんりようご","අයිතිවාසිකම් ආරක්ෂා කිරීම"],[0,"公共の福祉","こうきょうのふくし","පොදු සුභසාධනය"],[0,"公助","こうじょ","රාජ්‍ය සහාය"],[0,"互助","ごじょ","එකිනෙකාට උදව් කිරීම (ප්‍රජා සහාය)"],[0,"固定観念","こていかんねん","ඒකාකෘතික අදහස"],[0,"個別化","こべつか","පුද්ගලීකරණය"],[0,"個別ケア","こべつケア","පුද්ගල අවශ්‍යතාවට ගැළපෙන රැකවරණය"],[0,"残存能力","ざんぞんのうりょく","ඉතිරිව ඇති හැකියාව"],[0,"自己決定","じこけってい","ස්වයං තීරණය"],[0,"自己実現","じこじつげん","ස්වයං සාක්ෂාත්කරණය"],[0,"自助","じじょ","තමාටම උදව් කර ගැනීම"],[0,"社会資源","しゃかいしげん","සමාජ සම්පත්"],[0,"社会的障壁","しゃかいてきしょうへき","සමාජ බාධක"],[0,"手段的日常生活動作（⇒IADL）","しゅだんてきにちじょうせいかつどうさ","උපකරණ භාවිත දෛනික ජීවන ක්‍රියා (මුදල්, ආහාර පිසීම ආදිය)"],[0,"守秘義務","しゅひぎむ","රහස්‍යභාවය රැකීමේ වගකීම"],[0,"職業倫理","しょくぎょうりんり","වෘත්තීය ආචාර ධර්ම"],[0,"自立","じりつ","ස්වාධීනත්වය / තනිව කිරීමේ හැකියාව"],[0,"自律","じりつ","ස්වයං පාලනය"],[0,"自立支援","じりつしえん","ස්වාධීන වීමට සහාය"],[0,"人権","じんけん","මානව හිමිකම්"],[0,"信頼関係（⇒ラポール）","しんらいかんけい","විශ්වාසය මත පදනම් වූ සබඳතාව"],[0,"ストレングス","","ශක්තීන් / හොඳ ගුණාංග"],[0,"生活の質（⇒QOL）","せいかつのしつ","ජීවන ගුණාත්මකභාවය"],[0,"生活歴（⇒ライフヒストリー）","せいかつれき","ජීවන ඉතිහාසය"],[0,"生存権","せいぞんけん","ජීවත් වීමේ අයිතිය"],[0,"生命倫理","せいめいりんり","ජෛව ආචාර ධර්ම"],[0,"セルフケア","","ස්වයං රැකවරණය"],[0,"全介助","ぜんかいじょ","සම්පූර්ණ සහාය"],[0,"全人間的","ぜんにんげんてき","සමස්ත පුද්ගලයා ම සලකන"],[0,"ソーシャルインクルージョン","","සමාජ ඇතුළත් කිරීම"],[0,"尊厳","そんげん","ගෞරවය / අභිමානය"],[0,"地域福祉","ちいきふくし","ප්‍රජා සුභසාධනය"],[0,"地域包括ケア","ちいきほうかつケア","ප්‍රජා ඒකාබද්ධ රැකවරණය"],[0,"日常生活動作（⇒ADL）","にちじょうせいかつどうさ","දෛනික ජීවන ක්‍රියා (ආහාර, ස්නානය, වැසිකිළිය ආදිය)"],[0,"ノーマライゼーション","","සාමාන්‍යකරණය"],[0,"バリアフリー","","බාධක රහිත"],[0,"判断能力","はんだんのうりょく","විනිශ්චය කිරීමේ හැකියාව"],[0,"秘密保持","ひみつほじ","රහස්‍යභාවය රැකීම"],[0,"標準化","ひょうじゅんか","ප්‍රමිතිකරණය"],[0,"フォーマルケア","","විධිමත් රැකවරණය (වෘත්තීය සේවා)"],[0,"メンタルヘルス","","මානසික සෞඛ්‍යය"],[0,"ユニバーサルデザイン","","සියල්ලන්ට භාවිත කළ හැකි සැලසුම"],[0,"ライフサイクル","","ජීවන චක්‍රය"],[0,"ライフヒストリー（⇒生活歴）","","ජීවන ඉතිහාසය"],[0,"ラポール（⇒信頼関係）","","විශ්වාසනීය සබඳතාව"],[0,"利益","りえき","ප්‍රතිලාභය / ලාභය"],[0,"リハビリテーション","","පුනරුත්ථාපනය"],[0,"利用者主体","りようしゃしゅたい","සේවාලාභියා කේන්ද්‍ර කරගත්"],[0,"倫理","りんり","ආචාර ධර්ම"],[0,"倫理綱領","りんりこうりょう","ආචාර ධර්ම සංග්‍රහය"],[0,"レスパイト・ケア","","පවුලේ රැකබලා ගන්නන්ට විවේකය දෙන රැකවරණය"],[0,"ワークライフバランス","","වැඩ හා ජීවිතය අතර සමතුලිතතාව"],[1,"核家族","かくかぞく","න්‍යෂ්ටික පවුල"],[1,"過疎化","かそか","ජනගහනය අඩු වීම (ග්‍රාමීය)"],[1,"健康寿命","けんこうじゅみょう","සෞඛ්‍ය සම්පන්න ආයු කාලය"],[1,"高齢化","こうれいか","ජනගහනය වයස්ගත වීම"],[1,"高齢化社会","こうれいかしゃかい","වයස්ගත වන සමාජය"],[1,"高齢者世帯","こうれいしゃせたい","වැඩිහිටියන්ගේ ගෘහය"],[1,"生涯学習","しょうがいがくしゅう","ජීවිත කාලය පුරා ඉගෙනීම"],[1,"少子化","しょうしか","උපත් අනුපාතය අඩු වීම"],[1,"正規雇用","せいきこよう","ස්ථිර රැකියාව"],[1,"世帯","せたい","ගෘහය / නිවැසියන්"],[1,"単身世帯","たんしんせたい","තනි පුද්ගල ගෘහය"],[1,"超高齢社会","ちょうこうれいしゃかい","අධි වයස්ගත සමාජය"],[1,"都市化","としか","නාගරීකරණය"],[1,"非正規雇用","ひせいきこよう","තාවකාලික / අස්ථිර රැකියාව"],[1,"平均寿命","へいきんじゅみょう","සාමාන්‍ය ආයු කාලය"],[2,"医療保険","いりょうほけん","සෞඛ්‍ය රක්ෂණය"],[2,"応益負担","おうえきふたん","ලැබෙන සේවාව අනුව ගෙවීම"],[2,"応能負担","おうのうふたん","ගෙවීමේ හැකියාව අනුව ගෙවීම"],[2,"介護放棄（⇒ネグレクト）","かいごほうき","රැකවරණය නොසලකා හැරීම"],[2,"介護保険","かいごほけん","දිගුකාලීන රැකවරණ රක්ෂණය"],[2,"介護予防","かいごよぼう","රැකවරණ අවශ්‍යතාව වැළැක්වීම"],[2,"可処分所得","かしょぶんしょとく","වියදම් කළ හැකි ආදායම"],[2,"家族","かぞく","පවුල"],[2,"虐待","ぎゃくたい","අපයෝජනය / හිංසනය"],[2,"行政","ぎょうせい","රජයේ පරිපාලනය"],[2,"金銭給付（⇒現金給付）","きんせんきゅうふ","මුදල් ප්‍රතිලාභ"],[2,"クーリングオフ","","ගිවිසුම අවලංගු කළ හැකි කාලය"],[2,"苦情解決","くじょうかいけつ","පැමිණිලි විසඳීම"],[2,"国","くに","රජය / රට"],[2,"契約","けいやく","ගිවිසුම"],[2,"現金給付（⇒金銭給付）","げんきんきゅうふ","මුදල් ප්‍රතිලාභ"],[2,"現物給付","げんぶつきゅうふ","සේවා/භාණ්ඩ ලෙස ලැබෙන ප්‍රතිලාභ"],[2,"後期高齢者","こうきこうれいしゃ","වයස 75+ වැඩිහිටියන්"],[2,"合計特殊出生率","ごうけいとくしゅしゅっしょうりつ","සම්පූර්ණ සාඵල්‍යතා අනුපාතය"],[2,"公衆衛生","こうしゅうえいせい","මහජන සෞඛ්‍යය"],[2,"拘束（⇒身体拘束）","こうそく","සීමා කිරීම / බැඳ තැබීම"],[2,"公的扶助","こうてきふじょ","රාජ්‍ය ආධාර"],[2,"高齢者虐待","こうれいしゃぎゃくたい","වැඩිහිටි අපයෝජනය"],[2,"個人情報","こじんじょうほう","පුද්ගලික තොරතුරු"],[2,"雇用保険","こようほけん","රැකියා රක්ෂණය"],[2,"差別","さべつ","වෙනස් කොට සැලකීම"],[2,"事業者","じぎょうしゃ","සේවා සපයන ආයතනය"],[2,"事業所","じぎょうしょ","සේවා ස්ථානය / කාර්යාලය"],[2,"自治体","じちたい","පළාත් පාලන ආයතනය"],[2,"市町村","しちょうそん","නගර, ප්‍රාදේශීය හා ගම් සභා"],[2,"指定","してい","නම් කිරීම / අනුමත කිරීම"],[2,"児童虐待","じどうぎゃくたい","ළමා අපයෝජනය"],[2,"社会福祉","しゃかいふくし","සමාජ සුභසාධනය"],[2,"社会福祉法人","しゃかいふくしほうじん","සමාජ සුභසාධන සංස්ථාව"],[2,"社会保険","しゃかいほけん","සමාජ රක්ෂණය"],[2,"社会保障","しゃかいほしょう","සමාජ ආරක්ෂණය"],[2,"住宅改修","じゅうたくかいしゅう","නිවාස වෙනස් කිරීම (අළුත්වැඩියා)"],[2,"障害者福祉","しょうがいしゃふくし","ආබාධිතයන්ගේ සුභසාධනය"],[2,"所得","しょとく","ආදායම"],[2,"申請","しんせい","අයදුම්පත / ඉල්ලුම් කිරීම"],[2,"身体拘束（⇒拘束）","しんたいこうそく","ශරීරය බැඳ තැබීම / චලනය සීමා කිරීම"],[2,"施行","せこう","බලාත්මක කිරීම"],[2,"施策","せさく","ප්‍රතිපත්ති ක්‍රියාමාර්ග"],[2,"前期高齢者","ぜんきこうれいしゃ","වයස 65–74 වැඩිහිටියන්"],[2,"相互扶助","そうごふじょ","අන්‍යෝන්‍ය උපකාරය"],[2,"組織","そしき","සංවිධානය"],[2,"措置","そち","පරිපාලන ක්‍රියාමාර්ගය"],[2,"対象者","たいしょうしゃ","සුදුසුකම් ලත් පුද්ගලයා"],[2,"地域","ちいき","ප්‍රදේශය / ප්‍රජාව"],[2,"都道府県","とどうふけん","ප්‍රාන්ත (පළාත්)"],[2,"努力義務","どりょくぎむ","උත්සාහ කිරීමේ වගකීම"],[2,"ネグレクト（⇒介護放棄）","","නොසලකා හැරීම"],[2,"年金保険","ねんきんほけん","විශ්‍රාම වැටුප් රක්ෂණය"],[2,"被保険者","ひほけんしゃ","රක්ෂිතයා"],[2,"不服","ふふく","විරෝධය / අසතුට"],[2,"報酬","ほうしゅう","ගාස්තුව / වේතනය"],[2,"保険","ほけん","රක්ෂණය"],[2,"保険給付","ほけんきゅうふ","රක්ෂණ ප්‍රතිලාභ"],[2,"保険者","ほけんしゃ","රක්ෂකයා (රක්ෂණ ආයතනය)"],[2,"保険料","ほけんりょう","රක්ෂණ වාරිකය"],[2,"民間","みんかん","පෞද්ගලික අංශය"],[2,"申立て","もうしたて","ඉල්ලීමක් / පැමිණිල්ලක් ඉදිරිපත් කිරීම"],[2,"労働者災害補償保険","ろうどうしゃさいがいほしょうほけん","සේවක හදිසි අනතුරු වන්දි රක්ෂණය"],[3,"居宅サービス","きょたくサービス","නිවසේ සිටින අයට සේවා"],[3,"在宅介護","ざいたくかいご","නිවසේ රැකවරණය"],[3,"在宅サービス","ざいたくサービス","නිවස පදනම් කරගත් සේවා"],[3,"施設サービス","しせつサービス","ආයතනික සේවා"],[3,"通所系サービス","つうしょけいサービス","දිවා රැකවරණ මධ්‍යස්ථාන සේවා (පැමිණ ලබන)"],[3,"通所施設","つうしょしせつ","දිවා රැකවරණ මධ්‍යස්ථානය"],[3,"入所系サービス","にゅうしょけいサービス","නේවාසික සේවා"],[3,"入所施設","にゅうしょしせつ","නේවාසික ආයතනය"],[3,"訪問系サービス","ほうもんけいサービス","නිවසට පැමිණ දෙන සේවා"],[3,"ボランティア","","ස්වේච්ඡා සේවකයා"],[3,"利用者","りようしゃ","සේවාලාභියා"],[4,"活動","かつどう","ක්‍රියාකාරකම්"],[4,"活動制限","かつどうせいげん","ක්‍රියාකාරකම් සීමා වීම"],[4,"環境因子","かんきょういんし","පරිසර සාධක"],[4,"機能障害","きのうしょうがい","ක්‍රියාකාරී ආබාධය"],[4,"健康状態","けんこうじょうたい","සෞඛ්‍ය තත්ත්වය"],[4,"個人因子","こじんいんし","පුද්ගලික සාධක"],[4,"参加","さんか","සහභාගිත්වය"],[4,"参加制約","さんかせいやく","සහභාගිත්වය සීමා වීම"],[4,"心身機能","しんしんきのう","මනස හා ශරීරයේ ක්‍රියාකාරිත්වය"],[4,"身体構造","しんたいこうぞう","ශරීර ව්‍යුහය"],[4,"生活機能","せいかつきのう","ජීවන ක්‍රියාකාරිත්වය"],[4,"相互作用","そうごさよう","අන්තර් ක්‍රියාව"],[4,"阻害因子","そがいいんし","බාධා කරන සාධක"],[4,"促進因子","そくしんいんし","උපකාරී වන සාධක"],[4,"背景因子","はいけいいんし","පසුබිම් සාධක"],[5,"移動用リフト","いどうようリフト","ගෙනයාමේ ලිෆ්ට් එක"],[5,"移動用リフトつり具","いどうようリフトつりぐ","ලිෆ්ට් එකේ එල්ලෙන පටිය"],[5,"エアマット","","වායු මෙට්ටය"],[5,"介助バー","かいじょバー","ආධාරක බාර් එක (ඇඳ අසල)"],[5,"簡易浴槽","かんいよくそう","සරල නාන ටැංකිය"],[5,"ギャッチベッド","","උස් පහත් කළ හැකි ඇඳ"],[5,"車いす","くるまいす","රෝද පුටුව"],[5,"車いす付属品","くるまいすふぞくひん","රෝද පුටු උපාංග"],[5,"腰かけ便座","こしかけべんざ","වාඩි වන වැසිකිළි ආසනය"],[5,"自助具","じじょぐ","ස්වයං සහාය උපකරණ"],[5,"自動排泄処理装置","じどうはいせつしょりそうち","ස්වයංක්‍රීය මලමූත්‍ර ඉවත් කිරීමේ උපකරණය"],[5,"自動排泄処理装置の交換可能部品","じどうはいせつしょりそうちのこうかんかのうぶひん","ස්වයංක්‍රීය මලමූත්‍ර උපකරණයේ මාරු කළ හැකි කොටස්"],[5,"スロープ","","බෑවුම් මාර්ගය"],[5,"体位変換器","たいいへんかんき","ඉරියව් වෙනස් කිරීමේ උපකරණය"],[5,"手すり","てすり","අත් වැට"],[5,"電動車いす","でんどうくるまいす","විදුලි රෝද පුටුව"],[5,"特殊寝台","とくしゅしんだい","විශේෂ (රැකවරණ) ඇඳ"],[5,"特殊寝台付属品","とくしゅしんだいふぞくひん","විශේෂ ඇඳේ උපාංග"],[5,"床ずれ防止用具","とこずれぼうしようぐ","ඇඳ තුවාල වැළැක්වීමේ උපකරණ"],[5,"入浴補助用具","にゅうよくほじょようぐ","ස්නානයට උපකාරී උපකරණ"],[5,"認知症老人徘徊感知機器","にんちしょうろうじんはいかいかんちきき","ඩිමෙන්ෂියා රෝගීන් ඉබාගාතේ යාම හඳුනාගන්නා උපකරණය"],[5,"福祉機器","ふくしきき","සුභසාධන යන්ත්‍ර උපකරණ"],[5,"福祉用具","ふくしようぐ","සුභසාධන උපකරණ"],[5,"歩行器","ほこうき","ඇවිදීමේ උපකරණය (වෝකරය)"],[5,"歩行補助つえ","ほこうほじょつえ","ඇවිදීමට උපකාරී සැරයටිය"],[5,"補装具","ほそうぐ","කෘත්‍රිම / ආධාරක උපකරණ"],[6,"医師","いし","වෛද්‍යවරයා"],[6,"栄養士","えいようし","පෝෂණවේදියා"],[6,"ST（⇒言語聴覚士）","えすてぃー","කථන හා ශ්‍රවණ චිකිත්සකයා"],[6,"OT（⇒作業療法士）","おーてぃー","වෘත්තීය චිකිත්සකයා"],[6,"介護福祉士","かいごふくしし","සහතික ලත් රැකවරණ සේවකයා"],[6,"介護福祉職","かいごふくししょく","රැකවරණ සේවකයා"],[6,"看護師","かんごし","හෙදිය / හෙද නිලධාරියා"],[6,"管理栄養士","かんりえいようし","ලියාපදිංචි පෝෂණවේදියා"],[6,"協働","きょうどう","එක්ව කටයුතු කිරීම"],[6,"ケアチーム","","රැකවරණ කණ්ඩායම"],[6,"言語聴覚士（⇒ST）","げんごちょうかくし","කථන හා ශ්‍රවණ චිකිත්සකයා"],[6,"作業療法士（⇒OT）","さぎょうりょうほうし","වෘත්තීය චිකිත්සකයා"],[6,"歯科医師","しかいし","දන්ත වෛද්‍යවරයා"],[6,"歯科衛生士","しかえいせいし","දන්ත සෞඛ්‍ය නිලධාරියා"],[6,"PT（⇒理学療法士）","ぴーてぃー","භෞත චිකිත්සකයා"],[6,"社会福祉士","しゃかいふくしし","සහතික ලත් සමාජ සේවකයා"],[6,"精神保健福祉士","せいしんほけんふくしし","මානසික සෞඛ්‍ය සමාජ සේවකයා"],[6,"多職種連携（⇒チームケア）","たしょくしゅれんけい","විවිධ වෘත්තිකයන්ගේ සහයෝගීතාව"],[6,"チームケア（⇒多職種連携）","","කණ්ඩායම් රැකවරණය"],[6,"保健師","ほけんし","මහජන සෞඛ්‍ය හෙදිය"],[6,"理学療法士（⇒PT）","りがくりょうほうし","භෞත චිකිත්සකයා"],[6,"連携","れんけい","සහයෝගීතාව / සම්බන්ධීකරණය"],[7,"安全","あんぜん","ආරක්ෂාව"],[7,"火災報知器","かさいほうちき","ගිනි අනතුරු ඇඟවීමේ උපකරණය"],[7,"過労","かろう","අධික වෙහෙස"],[7,"災害","さいがい","ආපදාව"],[7,"避難経路","ひなんけいろ","හදිසි පිටවීමේ මාර්ගය"],[7,"ヒヤリハット","","අනතුරකට ආසන්න සිදුවීම"],[7,"予防","よぼう","වැළැක්වීම"],[7,"リスク","","අවදානම"],[7,"リスクマネジメント","","අවදානම් කළමනාකරණය"],[8,"あいづち","","කතාවට ප්‍රතිචාර දැක්වීම (\"ඔව්\", \"හ්ම්\")"],[8,"共感","きょうかん","සංවේදනය / අනුකම්පාව"],[8,"傾聴","けいちょう","අවධානයෙන් සවන් දීම"],[8,"口話（⇒読話）","こうわ","තොල් කියවා කතා කිරීම"],[8,"コミュニケーション","","සන්නිවේදනය"],[8,"雑音","ざつおん","ඝෝෂාව"],[8,"自己開示","じこかいじ","තමා ගැන හෙළි කිරීම"],[8,"自己覚知","じこかくち","ස්වයං අවබෝධය"],[8,"受容","じゅよう","පිළිගැනීම"],[8,"手話","しゅわ","සංඥා භාෂාව"],[8,"対人距離","たいじんきょり","පුද්ගලයන් අතර දුර"],[8,"沈黙","ちんもく","නිහඬතාව"],[8,"点字","てんじ","බ්‍රේල් අකුරු"],[8,"同調","どうちょう","අනුගත වීම"],[8,"同調圧力","どうちょうあつりょく","අනුගත වීමට ඇති පීඩනය"],[8,"読話（⇒口話）","どくわ","තොල් කියවීම"],[8,"人間関係","にんげんかんけい","මානව සබඳතා"],[8,"バイスティックの7原則","バイスティックのななげんそく","බයිස්ටෙක්ගේ මූලධර්ම 7"],[8,"発話","はつわ","කථනය"],[8,"非審判的態度","ひしんぱんてきたいど","විනිශ්චය නොකරන ආකල්පය"],[8,"筆談","ひつだん","ලියා සන්නිවේදනය කිරීම"],[8,"補聴器","ほちょうき","ශ්‍රවණාධාරය"],[8,"抑揚","よくよう","කටහඬේ උස් පහත් බව"],[9,"安静","あんせい","විවේකයෙන් සිටීම"],[9,"安楽","あんらく","සුවපහසුව"],[9,"椅座位","いざい","පුටුවේ වාඩි වී සිටින ඉරියව්ව"],[9,"臥位","がい","වැතිර සිටින ඉරියව්ව"],[9,"臥床","がしょう","ඇඳේ වැතිර සිටීම"],[9,"起座位","きざい","ඉදිරියට නැමී වාඩි වී සිටින ඉරියව්ව"],[9,"起座呼吸位","きざこきゅうい","හුස්ම ගැනීමට පහසු ඉදිරියට නැමී සිටින ඉරියව්ව"],[9,"仰臥位（⇒背臥位）","ぎょうがい","උඩු අතට වැතිර සිටීම"],[9,"座位","ざい","වාඩි වී සිටින ඉරියව්ව"],[9,"支持基底面","しじきていめん","ආධාරක පාදක පෘෂ්ඨය"],[9,"重心","じゅうしん","ගුරුත්ව කේන්ද්‍රය"],[9,"セミファーラー位","セミファーラーい","අර්ධ ෆව්ලර් ඉරියව්ව (15–30°)"],[9,"側臥位","そくがい","ඇල වී වැතිර සිටීම"],[9,"体位変換","たいいへんかん","ඉරියව්ව වෙනස් කිරීම"],[9,"端座位","たんざい","ඇඳේ කෙළවර කකුල් පහළට දමා වාඩි වීම"],[9,"背臥位（⇒仰臥位）","はいがい","පිට ඇඳේ තබා වැතිර සිටීම"],[9,"半座位（⇒ファーラー位）","はんざい","අර්ධ වාඩි ඉරියව්ව"],[9,"ファーラー位（⇒半座位）","ファーラーい","ෆව්ලර් ඉරියව්ව (45°)"],[9,"腹臥位","ふくがい","යටි අතට වැතිර සිටීම"],[9,"ボディメカニクス","","ශරීර යාන්ත්‍ර විද්‍යාව"],[9,"立位","りつい","සිට ගෙන සිටින ඉරියව්ව"],[9,"良肢位","りょうしい","ක්‍රියාකාරී (හොඳ) අත් පා ඉරියව්ව"],[10,"移乗","いじょう","මාරු කිරීම (ඇඳේ සිට පුටුවට ආදී)"],[10,"移動","いどう","චලනය / ගමන් කිරීම"],[10,"居室","きょしつ","කාමරය"],[10,"筋力向上","きんりょくこうじょう","මාංශ පේශි ශක්තිය වැඩි කිරීම"],[10,"段差","だんさ","උස වෙනස (පඩිය)"],[10,"つえ歩行","つえほこう","සැරයටිය සමඟ ඇවිදීම"],[10,"転倒","てんとう","පෙරළී වැටීම"],[10,"転落","てんらく","උස තැනකින් වැටීම"],[10,"動線","どうせん","ගමන් මාර්ගය"],[10,"引き戸","ひきど","ලිස්සන දොර"],[10,"開き戸","ひらきど","විවෘත වන දොර"],[10,"フットケア","","පාද රැකවරණය"],[10,"摩擦","まさつ","ඝර්ෂණය"],[10,"離床","りしょう","ඇඳෙන් නැගිටීම"],[11,"入れ歯（⇒義歯）","いれば","කෘත්‍රිම දත්"],[11,"栄養改善","えいようかいぜん","පෝෂණය වැඩිදියුණු කිරීම"],[11,"栄養摂取","えいようせっしゅ","පෝෂක ලබා ගැනීම"],[11,"嚥下","えんげ","ගිලීම"],[11,"嚥下体操","えんげたいそう","ගිලීමේ ව්‍යායාම"],[11,"義歯（⇒入れ歯）","ぎし","කෘත්‍රිම දත්"],[11,"クロックポジション","","ඔරලෝසු පිහිටීම (ආහාර පිහිටීම පැවසීම)"],[11,"下膳","げぜん","ආහාර තැටි ඉවත් කිරීම"],[11,"誤飲","ごいん","වැරදීමකින් ගිලීම"],[11,"誤嚥","ごえん","ආහාර/පාන ශ්වසන මාර්ගයට යාම"],[11,"主菜","しゅさい","ප්‍රධාන ව්‍යංජනය (මාළු, මස්, බිත්තර)"],[11,"主食","しゅしょく","ප්‍රධාන ආහාරය (බත්, පාන්)"],[11,"消費期限","しょうひきげん","භාවිතයට සුදුසු අවසන් දිනය"],[11,"賞味期限","しょうみきげん","රසය හොඳම අවසන් දිනය"],[11,"食欲","しょくよく","ආහාර රුචිය"],[11,"食塊","しょっかい","හපා ගිලීමට සූදානම් ආහාර ගුලිය"],[11,"汁物","しるもの","සුප් / හොදි"],[11,"寝食分離","しんしょくぶんり","නිදන තැන හා කෑම කන තැන වෙන් කිරීම"],[11,"水分補給","すいぶんほきゅう","ජලය ලබා දීම"],[11,"摂食","せっしょく","ආහාර ගැනීම"],[11,"舌苔","ぜったい","දිවේ ආලේපය (සුදු තට්ටුව)"],[11,"咀嚼","そしゃく","හැපීම"],[11,"とろみ","","ඝනකම (දියර ඝන කිරීම)"],[11,"配膳","はいぜん","ආහාර බෙදා තැබීම"],[11,"副菜","ふくさい","අතුරු ව්‍යංජනය (එළවළු)"],[11,"副食","ふくしょく","අතුරු ආහාර"],[12,"アルブミン","","ඇල්බියුමින්"],[12,"栄養素","えいようそ","පෝෂක"],[12,"経口補水液","けいこうほすいえき","මුඛයෙන් දෙන ජලය හා ලවණ දියරය (ජීවනී)"],[12,"酵素","こうそ","එන්සයිම"],[12,"脂質","ししつ","මේදය"],[12,"脂溶性ビタミン","しようせいビタミン","මේදයේ දියවන විටමින්"],[12,"食物繊維","しょくもつせんい","ආහාර තන්තු"],[12,"水溶性ビタミン","すいようせいビタミン","ජලයේ දියවන විටමින්"],[12,"炭水化物（⇒糖質）","たんすいかぶつ","කාබෝහයිඩ්‍රේට්"],[12,"たんぱく質","たんぱくしつ","ප්‍රෝටීන්"],[12,"低栄養","ていえいよう","මන්දපෝෂණය"],[12,"電解質","でんかいしつ","විද්‍යුත් විච්ඡේද්‍ය (ලවණ)"],[12,"糖質（⇒炭水化物）","とうしつ","සීනි වර්ග (කාබෝහයිඩ්‍රේට්)"],[12,"ビタミン","","විටමින්"],[12,"必須アミノ酸","ひっすアミノさん","අත්‍යවශ්‍ය ඇමයිනෝ අම්ල"],[12,"ブドウ糖","ブドウとう","ග්ලූකෝස්"],[12,"ミネラル（⇒無機質）","","ඛනිජ ලවණ"],[12,"無機質（⇒ミネラル）","むきしつ","ඛනිජ ලවණ"],[13,"着替え（⇒更衣）","きがえ","ඇඳුම් මාරු කිරීම"],[13,"更衣（⇒着替え）","こうい","ඇඳුම් මාරු කිරීම"],[13,"口腔ケア","こうくうケア","මුඛ රැකවරණය"],[13,"歯垢","しこう","දත් කිළිය (ප්ලාක්)"],[13,"耳垢（⇒耳あか）","じこう","කන් කුණු"],[13,"シャワーチェア","","ෂවර් පුටුව"],[13,"シャワー浴","シャワーよく","ෂවර් ස්නානය"],[13,"手浴","しゅよく","අත් සේදීම (අත් ස්නානය)"],[13,"清拭","せいしき","ඇඳේ සිටින අයගේ ශරීරය පිසදැමීම"],[13,"整髪","せいはつ","කොණ්ඩය සකස් කිරීම"],[13,"整容","せいよう","පෙනුම සකස් කිරීම (මුහුණ, කොණ්ඩය, නිය)"],[13,"洗顔","せんがん","මුහුණ සේදීම"],[13,"洗濯","せんたく","රෙදි සේදීම"],[13,"洗髪","せんぱつ","හිසකෙස් සේදීම"],[13,"足浴","そくよく","පාද සේදීම (පාද ස්නානය)"],[13,"脱衣","だつい","ඇඳුම් ගැලවීම"],[13,"着衣","ちゃくい","ඇඳුම් ඇඳීම / ඇඳගෙන සිටින ඇඳුම"],[13,"着脱","ちゃくだつ","ඇඳුම් ඇඳීම හා ගැලවීම"],[13,"特殊浴槽","とくしゅよくそう","විශේෂ නාන ටැංකිය (යාන්ත්‍රික)"],[13,"入浴","にゅうよく","ස්නානය"],[13,"半身浴","はんしんよく","ශරීරයේ පහළ කොටස පමණක් ස්නානය"],[13,"部分清拭","ぶぶんせいしき","ශරීරයේ කොටසක් පිසදැමීම"],[13,"巻き爪","まきづめ","ඇතුළට වැවෙන නිය"],[13,"身じたく","みじたく","ඇඳ පැළඳ සූදානම් වීම"],[13,"耳あか（⇒耳垢）","みみあか","කන් කුණු"],[14,"陰部洗浄","いんぶせんじょう","ලිංගික ප්‍රදේශය සේදීම"],[14,"おむつ","","ඩයපර්"],[14,"下痢","げり","පාචනය"],[14,"差し込み便器","さしこみべんき","ඇඳේ යටින් තබන බෙඩ්පෑන් එක"],[14,"前傾姿勢","ぜんけいしせい","ඉදිරියට නැමුණු ඉරියව්ව"],[14,"尿意","にょうい","මුත්‍රා කිරීමේ අවශ්‍යතාව දැනීම"],[14,"尿器","にょうき","මුත්‍රා බඳුන"],[14,"尿取りパッド","にょうとりパッド","මුත්‍රා අවශෝෂණ පෑඩ්"],[14,"排泄","はいせつ","බැහැර කිරීම (මල මූත්‍ර)"],[14,"排尿","はいにょう","මුත්‍රා කිරීම"],[14,"排便","はいべん","මලපහ කිරීම"],[14,"便意","べんい","මලපහ කිරීමේ අවශ්‍යතාව දැනීම"],[14,"便器","べんき","බෙඩ්පෑන් / වැසිකිළි භාජනය"],[14,"ポータブルトイレ","","ගෙන යා හැකි වැසිකිළිය"],[15,"安眠","あんみん","හොඳ නින්ද"],[15,"概日リズム（⇒サーカディアンリズム）","がいじつリズム","දෛනික ජෛව රිද්මය"],[15,"傾眠","けいみん","නිදිමත ගතිය"],[15,"サーカディアンリズム（⇒概日リズム）","","දෛනික ජෛව රිද්මය"],[15,"寝衣","しんい","නින්දේ ඇඳුම"],[15,"寝具","しんぐ","ඇඳ ඇතිරිලි"],[15,"深睡眠","しんすいみん","ගැඹුරු නින්ද"],[15,"睡眠行動障害","すいみんこうどうしょうがい","නින්දේ හැසිරීම් ආබාධය"],[15,"体内時計","たいないどけい","ශරීරයේ ජෛව ඔරලෝසුව"],[15,"中途覚醒","ちゅうとかくせい","රාත්‍රියේ අතරමැද අවදි වීම"],[15,"ノンレム睡眠","ノンレムすいみん","NREM නින්ද (ගැඹුරු නින්ද)"],[15,"不眠","ふみん","නින්ද නොයාම"],[15,"メラトニン","","මෙලටොනින්"],[15,"レム睡眠","レムすいみん","REM නින්ද (සිහින දකින නින්ද)"],[16,"アドバンス・ケア・プランニング（⇒ACP）","","අනාගත රැකවරණය කල්තියා සැලසුම් කිරීම"],[16,"ACP（⇒アドバンス・ケア・プランニング）","えーしーぴー","අනාගත රැකවරණය කල්තියා සැලසුම් කිරීම"],[16,"緩和ケア","かんわケア","සහන රැකවරණය"],[16,"グリーフケア","","ශෝකයට පත් අයට සහාය"],[16,"死生観","しせいかん","ජීවිතය හා මරණය පිළිබඳ දැක්ම"],[16,"終末期（⇒ターミナル期）","しゅうまつき","ජීවිතයේ අවසාන අදියර"],[16,"最期","さいご","අවසන් හුස්ම / මරණ මොහොත"],[16,"死後硬直","しごこうちょく","මරණයෙන් පසු ශරීරය තද වීම"],[16,"死斑","しはん","මරණයෙන් පසු සමේ ලප"],[16,"ターミナル期（⇒終末期）","ターミナルき","ජීවිතයේ අවසාන අදියර"],[16,"ターミナルケア","","ජීවිතයේ අවසාන අදියරේ රැකවරණය"],[16,"悲嘆","ひたん","ශෝකය"],[16,"看取り","みとり","මරණය දක්වා ළඟින් රැකබලා ගැනීම"],[16,"臨終","りんじゅう","මරණාසන්න මොහොත"],[17,"アセスメント（⇒事前評価）","","තක්සේරුව"],[17,"介護過程","かいごかてい","රැකවරණ ක්‍රියාවලිය"],[17,"介護計画","かいごけいかく","රැකවරණ සැලැස්ම"],[17,"課題","かだい","ගැටලුව / විසඳිය යුතු කරුණ"],[17,"観察","かんさつ","නිරීක්ෂණය"],[17,"ケアマネジメント","","රැකවරණ කළමනාකරණය"],[17,"再アセスメント","さいアセスメント","නැවත තක්සේරු කිරීම"],[17,"実施","じっし","ක්‍රියාත්මක කිරීම"],[17,"事前評価（⇒アセスメント）","じぜんひょうか","පූර්ව තක්සේරුව"],[17,"ニーズ","","අවශ්‍යතා"],[17,"PDCA","ぴーでぃーしーえー","සැලසුම්-ක්‍රියාත්මක-පරීක්ෂා-වැඩිදියුණු චක්‍රය"],[17,"評価","ひょうか","ඇගයීම"],[17,"モニタリング","","අධීක්ෂණය"],[17,"立案","りつあん","සැලසුම් කිරීම"],[18,"一次予防","いちじよぼう","ප්‍රාථමික වැළැක්වීම"],[18,"医療廃棄物","いりょうはいきぶつ","වෛද්‍ය අපද්‍රව්‍ය"],[18,"院内感染","いんないかんせん","රෝහල් ආශ්‍රිත ආසාදනය"],[18,"ウイルス感染","ウイルスかんせん","වෛරස ආසාදනය"],[18,"うがい（⇒含嗽）","","කට සෝදා ගාර්ගල් කිරීම"],[18,"隔離","かくり","හුදකලා කිරීම"],[18,"換気","かんき","වාතාශ්‍රය"],[18,"感染経路","かんせんけいろ","ආසාදනය පැතිරෙන මාර්ගය"],[18,"感染源","かんせんげん","ආසාදන ප්‍රභවය"],[18,"感染症","かんせんしょう","බෝවන රෝග"],[18,"感染症対策","かんせんしょうたいさく","බෝවන රෝග පාලන ක්‍රියාමාර්ග"],[18,"感染予防","かんせんよぼう","ආසාදන වැළැක්වීම"],[18,"含嗽（⇒うがい）","がんそう","කට සේදීම / ගාර්ගල් කිරීම"],[18,"空気感染","くうきかんせん","වාතය හරහා ආසාදනය"],[18,"経口感染","けいこうかんせん","මුඛය හරහා ආසාදනය"],[18,"血液感染","けつえきかんせん","රුධිරය හරහා ආසාදනය"],[18,"殺菌","さっきん","විෂබීජ නාශනය"],[18,"煮沸消毒","しゃふつしょうどく","තම්බා විෂබීජහරණය"],[18,"宿主","しゅくしゅ","ධාරකයා (ආසාදනය වන පුද්ගලයා)"],[18,"常在菌","じょうざいきん","ශරීරයේ සාමාන්‍යයෙන් වෙසෙන බැක්ටීරියා"],[18,"消毒","しょうどく","විෂබීජහරණය"],[18,"消毒液","しょうどくえき","විෂබීජනාශක දියරය"],[18,"スタンダード・プリコーション（⇒標準予防策）","","සම්මත ආරක්ෂක ක්‍රියාමාර්ග"],[18,"接触感染","せっしょくかんせん","ස්පර්ශයෙන් ආසාදනය"],[18,"使い捨て手袋（⇒ディスポーザブルグローブ）","つかいすててぶくろ","එක් වරක් භාවිත අත්වැසුම්"],[18,"ディスポーザブルグローブ（⇒使い捨て手袋）","","එක් වරක් භාවිත අත්වැසුම්"],[18,"二次感染","にじかんせん","ද්විතීයික ආසාදනය"],[18,"飛沫感染","ひまつかんせん","බිඳිති මගින් ආසාදනය"],[18,"標準予防策（⇒スタンダード・プリコーション）","ひょうじゅんよぼうさく","සම්මත ආරක්ෂක ක්‍රියාමාර්ග"],[18,"滅菌","めっきん","ජීවාණුහරණය (සම්පූර්ණ)"],[18,"免疫力","めんえきりょく","ප්‍රතිශක්තිය"],[18,"予防接種","よぼうせっしゅ","එන්නත් කිරීම"],[19,"エコマップ","","පරිසර සිතියම (සබඳතා රූප සටහන)"],[19,"記録","きろく","වාර්තාව / සටහන"],[19,"客観的事実","きゃっかんてきじじつ","වාස්තවික කරුණු"],[19,"ジェノグラム","","පවුල් රූප සටහන (ජෙනොග්‍රෑම්)"],[19,"事故報告書","じこほうこくしょ","අනතුරු වාර්තාව"],[19,"主観的事実","しゅかんてきじじつ","ආත්මීය කරුණු"],[19,"叙述体","じょじゅつたい","විස්තරාත්මක ලේඛන ශෛලිය"],[19,"逐語体","ちくごたい","වචනයෙන් වචනය ලියන ශෛලිය"],[19,"フェイスシート","","මූලික තොරතුරු පත්‍රය"],[20,"悪循環","あくじゅんかん","නපුරු චක්‍රය"],[20,"悪性","あくせい","මාරාන්තික (පිළිකා)"],[20,"異変","いへん","අසාමාන්‍ය වෙනසක්"],[20,"医療","いりょう","වෛද්‍ය ප්‍රතිකාර"],[20,"インフォームドコンセント","","දැනුවත් කැමැත්ත"],[20,"合併症","がっぺいしょう","සංකූලතා"],[20,"緩慢","かんまん","මන්දගාමී"],[20,"既往症","きおうしょう","පෙර තිබූ රෝග"],[20,"既往歴","きおうれき","පෙර රෝග ඉතිහාසය"],[20,"急性","きゅうせい","උග්‍ර"],[20,"急変","きゅうへん","හදිසි වෙනස් වීම (තත්ත්වය නරක් වීම)"],[20,"欠乏","けつぼう","ඌනතාව"],[20,"原因疾患","げんいんしっかん","හේතුකාරක රෝගය"],[20,"検温","けんおん","ශරීර උෂ්ණත්වය මැනීම"],[20,"後遺症","こういしょう","පසු ආබාධ"],[20,"後天性","こうてんせい","පසුව ඇති වූ (අත්පත් කරගත්)"],[20,"個人差","こじんさ","පුද්ගල වෙනස්කම්"],[20,"自覚症状","じかくしょうじょう","රෝගියාට දැනෙන රෝග ලක්ෂණ"],[20,"主訴","しゅそ","ප්‍රධාන පැමිණිල්ල"],[20,"症状","しょうじょう","රෝග ලක්ෂණ"],[20,"処方","しょほう","බෙහෙත් නියම කිරීම"],[20,"処方箋","しょほうせん","බෙහෙත් වට්ටෝරුව"],[20,"ストレス","","ආතතිය"],[20,"摂取","せっしゅ","ලබා ගැනීම (ආහාර, ජලය)"],[20,"先天性","せんてんせい","උපතින්ම ඇති"],[20,"装具","そうぐ","ආධාරක උපකරණය (බ්‍රේස්)"],[20,"体調","たいちょう","ශාරීරික තත්ත්වය"],[20,"日内変動","にちないへんどう","දවස තුළ සිදුවන වෙනස්වීම්"],[20,"バイタルサイン","","ජීවන ලක්ෂණ (උෂ්ණත්වය, නාඩිය, ලේ පීඩනය, ශ්වසනය)"],[20,"病識","びょうしき","තමාට රෝගයක් ඇති බවට අවබෝධය"],[20,"病状","びょうじょう","රෝගයේ තත්ත්වය"],[20,"平熱","へいねつ","සාමාන්‍ය ශරීර උෂ්ණත්වය"],[20,"慢性","まんせい","නිදන්ගත"],[20,"予後","よご","රෝගයේ අනාගත ප්‍රතිඵලය (පුරෝකථනය)"],[20,"良性","りょうせい","නිරුපද්‍රිත (පිළිකා නොවන)"],[20,"療養","りょうよう","සුවය ලැබීම සඳහා ප්‍රතිකාර"],[21,"アキレス腱","アキレスけん","ඇකිලීස් කණ්ඩරාව"],[21,"足の甲（⇒足背）","あしのこう","පාදයේ උඩ පැත්ත"],[21,"足のつけ根（⇒ソケイ部）","あしのつけね","ඉකිළි ප්‍රදේශය"],[21,"胃","い","ආමාශය"],[21,"咽頭","いんとう","ග්‍රසනිය (උගුර)"],[21,"陰部","いんぶ","ලිංගික ප්‍රදේශය"],[21,"右心室","うしんしつ","දකුණු කෝෂිකාව"],[21,"右心房","うしんぼう","දකුණු කර්ණිකාව"],[21,"腋下／腋窩（⇒わきの下）","えきか","කිහිල්ල"],[21,"延髄","えんずい","සුෂුම්නා ශීර්ෂකය (මෙඩුලා)"],[21,"横隔膜","おうかくまく","මහා ප්‍රාචීරය"],[21,"外耳道","がいじどう","බාහිර කන් නාලය"],[21,"海馬","かいば","හිපොකැම්පසය"],[21,"角質","かくしつ","සමේ පිටත කැරටින් ස්ථරය"],[21,"角膜","かくまく","ඇසේ කෝනියාව"],[21,"下肢","かし","යටි ගාත්‍රා (කකුල්)"],[21,"下垂体（⇒脳下垂体）","かすいたい","පිටියුටරි ග්‍රන්ථිය"],[21,"下半身","かはんしん","ශරීරයේ පහළ කොටස"],[21,"冠状動脈（⇒冠動脈）","かんじょうどうみゃく","කිරීටක ධමනිය"],[21,"関節","かんせつ","සන්ධිය"],[21,"汗腺","かんせん","දහඩිය ග්‍රන්ථි"],[21,"肝臓","かんぞう","අක්මාව"],[21,"冠動脈（⇒冠状動脈）","かんどうみゃく","කිරීටක ධමනිය"],[21,"間脳","かんのう","මැද මොළය (ඩයෙන්සෙෆලෝනය)"],[21,"気管","きかん","ශ්වාසනාලය"],[21,"気道","きどう","ශ්වසන මාර්ගය"],[21,"橋","きょう","පොන්ස් (මොළයේ කොටසක්)"],[21,"胸骨","きょうこつ","උරස් ඇටය"],[21,"胸椎","きょうつい","පපු කශේරුකා"],[21,"胸部","きょうぶ","පපුව"],[21,"唇（⇒口唇）","くちびる","තොල"],[21,"頸椎","けいつい","ගෙල කශේරුකා"],[21,"頸動脈","けいどうみゃく","ග්‍රීවා ධමනිය (බෙල්ලේ ධමනිය)"],[21,"頸部","けいぶ","බෙල්ල"],[21,"血管","けっかん","රුධිර නාලය"],[21,"口腔","こうくう","මුඛ කුහරය"],[21,"後頸部","こうけいぶ","බෙල්ලේ පිටුපස"],[21,"口唇（⇒唇）","こうしん","තොල්"],[21,"喉頭","こうとう","ස්වරාලය"],[21,"喉頭蓋","こうとうがい","ස්වරාලය වසන පියන (එපිග්ලොටිසය)"],[21,"後頭葉","こうとうよう","පශ්චාත් කපාල ඛණ්ඩිකාව"],[21,"肛門","こうもん","ගුද මාර්ගය"],[21,"股関節","こかんせつ","උකුල් සන්ධිය"],[21,"骨格","こっかく","ඇටසැකිල්ල"],[21,"骨格筋","こっかくきん","කංකාල පේශි"],[21,"骨髄","こつずい","ඇට මිදුළු"],[21,"鼓膜","こまく","කන් බෙරය"],[21,"左心室","さしんしつ","වම් කෝෂිකාව"],[21,"左心房","さしんぼう","වම් කර්ණිකාව"],[21,"視床下部","ししょうかぶ","හයිපොතැලමසය"],[21,"舌","した","දිව"],[21,"手掌（⇒手のひら）","しゅしょう","අත්ල"],[21,"上肢","じょうし","උඩු ගාත්‍රා (අත්)"],[21,"小腸","しょうちょう","කුඩා අන්ත්‍රය"],[21,"小脳","しょうのう","අනුමස්තිෂ්කය"],[21,"上半身","じょうはんしん","ශරීරයේ ඉහළ කොටස"],[21,"静脈","じょうみゃく","ශිරාව"],[21,"上腕骨","じょうわんこつ","බාහු ඇටය"],[21,"食道","しょくどう","ආහාර මාර්ගය (අන්නනාලය)"],[21,"心臓","しんぞう","හදවත"],[21,"腎臓","じんぞう","වකුගඩුව"],[21,"水晶体","すいしょうたい","ඇසේ කාච‍ය"],[21,"膵臓","すいぞう","අග්න්‍යාශය"],[21,"頭蓋骨","ずがいこつ","හිස් කබල"],[21,"脊髄","せきずい","සුෂුම්නාව"],[21,"脊柱（⇒背骨）","せきちゅう","කොඳු ඇට පෙළ"],[21,"背骨（⇒脊柱）","せぼね","කොඳු ඇට පෙළ"],[21,"仙骨","せんこつ","ත්‍රිකාස්ථිය"],[21,"前頭葉","ぜんとうよう","ඉදිරි කපාල ඛණ්ඩිකාව"],[21,"前立腺","ぜんりつせん","පුරස්ථි ග්‍රන්ථිය"],[21,"側頭葉","そくとうよう","ශංඛ ඛණ්ඩිකාව"],[21,"足背（⇒足の甲）","そくはい","පාදයේ උඩ පැත්ත"],[21,"ソケイ部（⇒足のつけ根）","ソケイぶ","ඉකිළි ප්‍රදේශය"],[21,"大腿骨","だいたいこつ","කලවා ඇටය"],[21,"大腸","だいちょう","මහා අන්ත්‍රය"],[21,"大脳","だいのう","මහා මොළය"],[21,"大脳皮質","だいのうひしつ","මස්තිෂ්ක බාහිකය"],[21,"大脳辺縁系","だいのうへんえんけい","ලිම්බික පද්ධතිය"],[21,"恥骨","ちこつ","ශ්‍රෝණි ඇටය (පුබිස්)"],[21,"肘関節","ちゅうかんせつ","වැලමිට සන්ධිය"],[21,"中耳","ちゅうじ","මැද කන"],[21,"直腸","ちょくちょう","ගුදාන්ත්‍රය"],[21,"手のひら（⇒手掌）","てのひら","අත්ල"],[21,"殿部","でんぶ","තට්ටම"],[21,"瞳孔","どうこう","ඇසේ කළු ඉංගිරියාව"],[21,"橈骨動脈","とうこつどうみゃく","මැණික් කටුවේ ධමනිය"],[21,"頭頂葉","とうちょうよう","පාර්ශ්වික කපාල ඛණ්ඩිකාව"],[21,"動脈","どうみゃく","ධමනිය"],[21,"内耳","ないじ","අභ්‍යන්තර කන"],[21,"尿管","にょうかん","මුත්‍රා වාහිනිය"],[21,"尿道","にょうどう","මුත්‍රා මාර්ගය"],[21,"脳下垂体（⇒下垂体）","のうかすいたい","පිටියුටරි ග්‍රන්ථිය"],[21,"脳幹","のうかん","මොළයේ කඳ"],[21,"背部","はいぶ","පිට"],[21,"皮下組織","ひかそしき","සම යට පටක"],[21,"鼻腔","びくう","නාසික කුහරය"],[21,"額","ひたい","නළල"],[21,"皮膚","ひふ","සම"],[21,"副腎","ふくじん","අධිවෘක්ක ග්‍රන්ථිය"],[21,"腹部","ふくぶ","උදරය / බඩ"],[21,"膀胱","ぼうこう","මුත්‍රාශය"],[21,"腰椎","ようつい","කටි කශේරුකා"],[21,"肋骨","ろっこつ","ඉළ ඇටය"],[21,"わきの下（⇒腋下／腋窩）","わきのした","කිහිල්ල"],[22,"握力","あくりょく","ග්‍රහණ ශක්තිය"],[22,"アレルギー反応","アレルギーはんのう","ආසාත්මිකතා ප්‍රතික්‍රියාව"],[22,"遺伝","いでん","ප්‍රවේණිය"],[22,"SpO2（⇒血中酸素飽和度）","えすぴーおーつー","රුධිරයේ ඔක්සිජන් සංතෘප්තිය"],[22,"覚醒","かくせい","අවදි වීම / අවදියෙන් සිටීම"],[22,"拡張期血圧（⇒最低血圧）","かくちょうきけつあつ","ඩයස්ටොලික් රුධිර පීඩනය (පහළ අගය)"],[22,"眼圧（⇒眼内圧）","がんあつ","ඇසේ පීඩනය"],[22,"感覚器","かんかくき","සංවේදී ඉන්ද්‍රියන්"],[22,"関節可動域","かんせつかどういき","සන්ධියේ චලන පරාසය"],[22,"眼内圧（⇒眼圧）","がんないあつ","ඇසේ අභ්‍යන්තර පීඩනය"],[22,"基礎代謝","きそたいしゃ","මූලික පරිවෘත්තිය"],[22,"嗅覚","きゅうかく","ආඝ්‍රාණය (ගඳ සුවඳ දැනීම)"],[22,"胸式呼吸","きょうしきこきゅう","පපුවෙන් හුස්ම ගැනීම"],[22,"屈曲","くっきょく","නැමීම"],[22,"血圧","けつあつ","රුධිර පීඩනය"],[22,"血行","けっこう","රුධිර සංසරණය"],[22,"血中酸素飽和度（⇒SpO2）","けっちゅうさんそほうわど","රුධිරයේ ඔක්සිජන් සංතෘප්තිය"],[22,"血糖値","けっとうち","රුධිරයේ සීනි මට්ටම"],[22,"交感神経","こうかんしんけい","අනුවේදී ස්නායු (සිම්පතටික්)"],[22,"恒常性（⇒ホメオスタシス）","こうじょうせい","සමස්ථිතිය"],[22,"呼吸器","こきゅうき","ශ්වසන ඉන්ද්‍රියන්"],[22,"骨密度","こつみつど","අස්ථි ඝනත්වය"],[22,"最高血圧（⇒収縮期血圧）","さいこうけつあつ","ඉහළ රුධිර පීඩනය (සිස්ටොලික්)"],[22,"最低血圧（⇒拡張期血圧）","さいていけつあつ","පහළ රුධිර පීඩනය (ඩයස්ටොලික්)"],[22,"視覚","しかく","දෘෂ්ටිය (පෙනීම)"],[22,"収縮期血圧（⇒最高血圧）","しゅうしゅくきけつあつ","සිස්ටොලික් රුධිර පීඩනය (ඉහළ අගය)"],[22,"循環器","じゅんかんき","රුධිර සංසරණ පද්ධතිය"],[22,"消化","しょうか","ආහාර දිරවීම"],[22,"消化管","しょうかかん","ආහාර ජීර්ණ මාර්ගය"],[22,"消化器","しょうかき","ආහාර ජීර්ණ ඉන්ද්‍රියන්"],[22,"触覚","しょっかく","ස්පර්ශය දැනීම"],[22,"自律神経","じりつしんけい","ස්වයංක්‍රීය ස්නායු පද්ධතිය"],[22,"視力","しりょく","පෙනීමේ හැකියාව"],[22,"新陳代謝","しんちんたいしゃ","පරිවෘත්තිය"],[22,"伸展","しんてん","දිගු කිරීම"],[22,"随意運動","ずいいうんどう","කැමැත්තෙන් කරන චලන"],[22,"脊髄神経","せきずいしんけい","සුෂුම්නා ස්නායු"],[22,"蠕動運動","ぜんどううんどう","ආහාර මාර්ගයේ තරංගාකාර චලනය"],[22,"臓器","ぞうき","ඉන්ද්‍රිය (අවයව)"],[22,"体液","たいえき","ශරීර තරල"],[22,"代謝","たいしゃ","පරිවෘත්තිය"],[22,"唾液","だえき","කෙළ"],[22,"知覚","ちかく","සංජානනය / දැනීම"],[22,"中枢神経","ちゅうすうしんけい","මධ්‍ය ස්නායු පද්ධතිය"],[22,"聴覚","ちょうかく","ශ්‍රවණය (ඇසීම)"],[22,"聴神経","ちょうしんけい","ශ්‍රවණ ස්නායුව"],[22,"聴力","ちょうりょく","ඇසීමේ හැකියාව"],[22,"内分泌器官","ないぶんぴつきかん","අන්තරාසර්ග ඉන්ද්‍රියන්"],[22,"認知機能","にんちきのう","සංජානන ක්‍රියාකාරිත්වය"],[22,"脳神経","のうしんけい","කපාල ස්නායු"],[22,"肺活量","はいかつりょう","පෙනහළු ධාරිතාව"],[22,"発汗","はっかん","දහඩිය දැමීම"],[22,"皮脂","ひし","සමේ තෙල්"],[22,"泌尿器","ひにょうき","මුත්‍රා පද්ධතියේ ඉන්ද්‍රියන්"],[22,"不感蒸泄","ふかんじょうせつ","නොදැනී සමෙන් හා හුස්මෙන් ජලය පිටවීම"],[22,"腹圧","ふくあつ","උදර පීඩනය"],[22,"副交感神経","ふくこうかんしんけい","පරානුවේදී ස්නායු (පැරසිම්පතටික්)"],[22,"腹式呼吸","ふくしきこきゅう","උදරයෙන් හුස්ම ගැනීම"],[22,"不随意運動","ふずいいうんどう","අකැමැත්තෙන් සිදුවන චලන"],[22,"分泌","ぶんぴつ","ස්‍රාවය"],[22,"平衡感覚","へいこうかんかく","සමබරතාව දැනීම"],[22,"ホメオスタシス（⇒恒常性）","","සමස්ථිතිය"],[22,"ホルモン","","හෝමෝන"],[22,"末梢神経","まっしょうしんけい","පර්යන්ත ස්නායු"],[22,"味覚","みかく","රස දැනීම"],[22,"味蕾","みらい","රස කලිකා"],[22,"脈拍","みゃくはく","නාඩි වේගය"],[22,"リンパ","","වසා (ලිම්ෆ්)"],[22,"リンパ管","リンパかん","වසා නාල"],[22,"老眼（⇒老視）","ろうがん","වයසට යාමේ දුර පෙනීම (ළඟ නොපෙනීම)"],[22,"老視（⇒老眼）","ろうし","වයසට යාමේ දුර පෙනීම (ළඟ නොපෙනීම)"],[22,"老廃物","ろうはいぶつ","අපද්‍රව්‍ය"],[23,"悪性関節リウマチ","あくせいかんせつリウマチ","මාරාන්තික රූමැටොයිඩ් ආතරයිටිස්"],[23,"悪性新生物（⇒がん）","あくせいしんせいぶつ","මාරාන්තික ගෙඩිය (පිළිකාව)"],[23,"胃潰瘍","いかいよう","ආමාශ තුවාලය (අල්සරය)"],[23,"一過性脳虚血発作","いっかせいのうきょけつほっさ","තාවකාලික මොළයට රුධිරය අඩු වීමේ ආබාධය (TIA)"],[23,"イレウス（⇒腸閉塞）","","අන්ත්‍ර අවහිරය"],[23,"うつ病","うつびょう","විෂාදය (ඩිප්‍රෙෂන්)"],[23,"疥癬","かいせん","කැසිල්ල ඇති කරන සම රෝගය (ස්කේබීස්)"],[23,"がん（⇒悪性新生物）","","පිළිකාව"],[23,"肝炎","かんえん","අක්මා ප්‍රදාහය (හෙපටයිටිස්)"],[23,"肝硬変","かんこうへん","අක්මාව සිරෝසිස්"],[23,"関節リウマチ","かんせつリウマチ","රූමැටොයිඩ් ආතරයිටිස්"],[23,"陥入爪","かんにゅうそう","ඇතුළට වැවුණු නිය"],[23,"逆流性食道炎","ぎゃくりゅうせいしょくどうえん","අම්ල ආපසු ඒමෙන් අන්නනාල ප්‍රදාහය"],[23,"狭心症（⇒虚血性心疾患）","きょうしんしょう","පපුවේ කැක්කුම (ඇන්ජයිනා)"],[23,"虚血性心疾患（⇒狭心症・心筋梗塞）","きょけつせいしんしっかん","හදවතට රුධිරය අඩු වීමේ රෝග"],[23,"くも膜下出血","くもまくかしゅっけつ","මොළයේ සබ්-ඇරක්නොයිඩ් රුධිර වහනය"],[23,"結核","けっかく","ක්ෂය රෝගය"],[23,"結石","けっせき","ගල් (වකුගඩු ගල් ආදී)"],[23,"血栓","けっせん","රුධිර කැටිය"],[23,"高血圧症","こうけつあつしょう","අධි රුධිර පීඩනය"],[23,"高脂血症（⇒脂質異常症）","こうしけっしょう","රුධිරයේ මේදය වැඩි වීම"],[23,"口内炎","こうないえん","මුඛයේ තුවාල / ප්‍රදාහය"],[23,"高尿酸血症（⇒痛風）","こうにょうさんけっしょう","රුධිරයේ යූරික් අම්ලය වැඩි වීම"],[23,"誤嚥性肺炎","ごえんせいはいえん","ආහාර පෙනහළුවලට යාමෙන් ඇතිවන නියුමෝනියාව"],[23,"骨折","こっせつ","අස්ථි බිඳීම"],[23,"骨粗鬆症","こつそしょうしょう","ඔස්ටියෝපොරෝසිස් (අස්ථි දුර්වල වීම)"],[23,"COPD（⇒慢性閉塞性肺疾患）","しーおーぴーでぃー","නිදන්ගත අවහිරතා පෙනහළු රෝගය"],[23,"自己免疫疾患","じこめんえきしっかん","ස්වයං ප්‍රතිශක්තිකරණ රෝග"],[23,"脂質異常症（⇒高脂血症）","ししついじょうしょう","රුධිර මේද අසාමාන්‍යතාව"],[23,"歯周病（⇒歯槽膿漏）","ししゅうびょう","විදුරුමස් රෝග"],[23,"歯槽膿漏（⇒歯周病）","しそうのうろう","විදුරුමස්වලින් සැරව එන රෝගය"],[23,"湿疹","しっしん","එක්සිමා (සමේ කැසිල්ල සහිත රතු පැල්ලම්)"],[23,"シャイ・ドレーガー症候群","シャイ・ドレーガーしょうこうぐん","ෂයි-ඩ්‍රේගර් සින්ඩ්‍රෝමය"],[23,"腫瘍","しゅよう","ගෙඩිය (ට්‍යුමරය)"],[23,"静脈血栓","じょうみゃくけっせん","ශිරාවේ රුධිර කැටිය"],[23,"褥瘡（⇒床ずれ）","じょくそう","ඇඳ තුවාල (පීඩන තුවාල)"],[23,"食中毒","しょくちゅうどく","ආහාර විෂ වීම"],[23,"心気症","しんきしょう","රෝග භීතිකාව (හයිපොකොන්ඩ්‍රියාව)"],[23,"心筋梗塞（⇒虚血性心疾患）","しんきんこうそく","හෘදයාබාධය"],[23,"心疾患","しんしっかん","හෘද රෝග"],[23,"心身症","しんしんしょう","මානසික හේතුවෙන් ඇතිවන ශාරීරික රෝග"],[23,"蕁麻疹","じんましん","සමේ කැසිලි සහිත ඉදිමුම් (හීල්)"],[23,"睡眠時無呼吸症候群","すいみんじむこきゅうしょうこうぐん","නින්දේදී හුස්ම නතර වීමේ සින්ඩ්‍රෝමය"],[23,"睡眠障害","すいみんしょうがい","නින්දේ ආබාධ"],[23,"生活習慣病","せいかつしゅうかんびょう","ජීවන රටාව ආශ්‍රිත රෝග"],[23,"性感染症","せいかんせんしょう","ලිංගිකව සම්ප්‍රේෂණය වන රෝග"],[23,"脊髄小脳変性症","せきずいしょうのうへんせいしょう","සුෂුම්නා-අනුමස්තිෂ්ක පරිහානිය"],[23,"脊柱管狭窄症","せきちゅうかんきょうさくしょう","කොඳු නාලය පටු වීම"],[23,"脊椎圧迫骨折","せきついあっぱくこっせつ","කශේරුකා තෙරපුම් බිඳීම"],[23,"喘息","ぜんそく","ඇදුම"],[23,"前立腺肥大症","ぜんりつせんひだいしょう","පුරස්ථි ග්‍රන්ථිය විශාල වීම"],[23,"躁うつ病","そううつびょう","ද්විධ්‍රැව මානසික රෝගය"],[23,"躁病","そうびょう","උන්මාදය (මේනියාව)"],[23,"帯状疱疹","たいじょうほうしん","හර්පීස් සොස්ටර් (සිංගල්ස්)"],[23,"大腿骨頸部骨折","だいたいこつけいぶこっせつ","කලවා ඇටයේ බෙල්ල බිඳීම"],[23,"打撲","だぼく","තැලීම"],[23,"腸閉塞（⇒イレウス）","ちょうへいそく","අන්ත්‍ර අවහිරය"],[23,"椎間板ヘルニア","ついかんばんヘルニア","කශේරුකා තැටිය ඉවතට පැමිණීම (ස්ලිප් ඩිස්ක්)"],[23,"痛風（⇒高尿酸血症）","つうふう","ගවුට් (සන්ධි රෝගය)"],[23,"低血圧症","ていけつあつしょう","අඩු රුධිර පීඩනය"],[23,"糖尿病","とうにょうびょう","දියවැඩියාව"],[23,"糖尿病性神経障害","とうにょうびょうせいしんけいしょうがい","දියවැඩියා ස්නායු ආබාධය"],[23,"糖尿病性腎症","とうにょうびょうせいじんしょう","දියවැඩියා වකුගඩු රෝගය"],[23,"糖尿病性網膜症","とうにょうびょうせいもうまくしょう","දියවැඩියා දෘෂ්ටිවිතාන රෝගය"],[23,"動脈硬化","どうみゃくこうか","ධමනි ඝන වීම (ආතරෝස්ක්ලෙරෝසිස්)"],[23,"床ずれ（⇒褥瘡）","とこずれ","ඇඳ තුවාල"],[23,"ドライマウス","","කට වියළීම"],[23,"難病","なんびょう","සුව කිරීමට අපහසු රෝග"],[23,"尿管結石症","にょうかんけっせきしょう","මුත්‍රා වාහිනියේ ගල්"],[23,"熱中症","ねっちゅうしょう","තාප ආඝාතය"],[23,"熱傷（⇒やけど）","ねっしょう","පිළිස්සුම් තුවාලය"],[23,"捻挫","ねんざ","උළුක්කුව"],[23,"脳血管疾患","のうけっかんしっかん","මොළයේ රුධිර නාල රෝග"],[23,"脳血管障害","のうけっかんしょうがい","මොළයේ රුධිර නාල ආබාධ (ආඝාතය)"],[23,"脳血栓","のうけっせん","මොළයේ රුධිර කැටිය"],[23,"脳血栓症","のうけっせんしょう","මොළයේ රුධිර කැටි රෝගය"],[23,"脳梗塞","のうこうそく","මොළයේ ආඝාතය (රුධිරය නතර වීම)"],[23,"脳挫傷","のうざしょう","මොළයේ තැලීම"],[23,"脳死","のうし","මොළයේ මරණය"],[23,"脳出血（⇒脳内出血）","のうしゅっけつ","මොළයේ රුධිර වහනය"],[23,"脳内出血（⇒脳出血）","のうないしゅっけつ","මොළය තුළ රුධිර වහනය"],[23,"パーキンソン病","パーキンソンびょう","පාකින්සන් රෝගය"],[23,"肺炎","はいえん","නියුමෝනියාව"],[23,"肺気腫","はいきしゅ","එම්ෆිසීමාව (පෙනහළු වායු ගෝණි හානිය)"],[23,"肺結核","はいけっかく","පෙනහළු ක්ෂය රෝගය"],[23,"白癬","はくせん","දිලීර සම රෝගය (පාදයේ ආදී)"],[23,"白内障","はくないしょう","ඇසේ සුද (කැටරැක්ට්)"],[23,"皮脂欠乏性湿疹","ひしけつぼうせいしっしん","සම වියළීමෙන් ඇතිවන එක්සිමා"],[23,"貧血","ひんけつ","රක්තහීනතාව"],[23,"閉塞性動脈硬化症","へいそくせいどうみゃくこうかしょう","අවහිරතා ධමනි ඝන වීම"],[23,"ベーチェット病","ベーチェットびょう","බෙහෙට් රෝගය"],[23,"変形性膝関節症","へんけいせいしつかんせつしょう","දණහිස් සන්ධිය ගෙවී යාම"],[23,"歩行障害","ほこうしょうがい","ඇවිදීමේ ආබාධ"],[23,"慢性閉塞性肺疾患（⇒COPD）","まんせいへいそくせいはいしっかん","නිදන්ගත අවහිරතා පෙනහළු රෝගය"],[23,"虫歯","むしば","දත් දිරායාම"],[23,"むずむず脚症候群（⇒レストレスレッグス症候群）","むずむずあししょうこうぐん","නොසන්සුන් කකුල් සින්ඩ්‍රෝමය"],[23,"メタボリックシンドローム","","පරිවෘත්තීය සින්ඩ්‍රෝමය"],[23,"網膜色素変性症","もうまくしきそへんせいしょう","දෘෂ්ටිවිතාන වර්ණක පරිහානිය"],[23,"やけど（⇒熱傷）","","පිළිස්සුම"],[23,"緑内障","りょくないしょう","ග්ලුකෝමාව"],[23,"レストレスレッグス症候群（⇒むずむず脚症候群）","レストレスレッグスしょうこうぐん","නොසන්සුන් කකුල් සින්ඩ්‍රෝමය"],[23,"老人性皮膚掻痒症","ろうじんせいひふそうようしょう","වයස්ගත අයගේ සම කැසීම"],[24,"萎縮","いしゅく","ක්ෂය වීම / හැකිළීම"],[24,"溢流性尿失禁","いつりゅうせいにょうしっきん","පිටාර මුත්‍රා අසංයමය"],[24,"陰性症状","いんせいしょうじょう","ඍණාත්මක රෝග ලක්ෂණ"],[24,"壊死","えし","පටක මිය යාම"],[24,"炎症","えんしょう","ප්‍රදාහය (ඉදිමුම, රතු වීම)"],[24,"円背","えんぱい","කොන්ද කුදු වීම"],[24,"嘔気（⇒吐き気）","おうき","ඔක්කාරය"],[24,"黄疸","おうだん","සෙංගමාලය (ඇස, සම කහ වීම)"],[24,"嘔吐","おうと","වමනය"],[24,"悪寒","おかん","සීතල ගතිය / වෙවුලීම"],[24,"咳嗽（⇒咳）","がいそう","කැස්ස"],[24,"潰瘍","かいよう","වණය (අල්සරය)"],[24,"下顎呼吸","かがくこきゅう","යටි හක්ක චලනය කරමින් හුස්ම ගැනීම (මරණාසන්න)"],[24,"喀痰","かくたん","සෙම කැස්සෙන් පිට කිරීම"],[24,"過呼吸","かこきゅう","අධික ලෙස හුස්ම ගැනීම"],[24,"過食","かしょく","අධික ලෙස ආහාර ගැනීම"],[24,"加速歩行","かそくほこう","වේගය වැඩි වෙමින් යන ඇවිදීම"],[24,"肩呼吸","かたこきゅう","උරහිස් ඔසවා හුස්ම ගැනීම"],[24,"喀血","かっけつ","කැස්සෙන් ලේ පිටවීම"],[24,"化膿","かのう","සැරව හට ගැනීම"],[24,"かゆみ（⇒掻痒感）","","කැසීම"],[24,"間欠性跛行","かんけつせいはこう","ඇවිදින විට කකුලේ වේදනාවෙන් නතර වීම"],[24,"眼脂（⇒めやに）","がんし","ඇසේ කබ"],[24,"関節拘縮","かんせつこうしゅく","සන්ධි හිරවීම"],[24,"機能性尿失禁","きのうせいにょうしっきん","ක්‍රියාකාරී මුත්‍රා අසංයමය"],[24,"丘疹","きゅうしん","කුඩා බිබිලි"],[24,"胸痛","きょうつう","පපුවේ වේදනාව"],[24,"虚弱","きょじゃく","දුර්වල බව"],[24,"拒食","きょしょく","ආහාර ප්‍රතික්ෂේප කිරීම"],[24,"起立性低血圧","きりつせいていけつあつ","නැගිටින විට රුධිර පීඩනය අඩු වීම"],[24,"筋緊張","きんきんちょう","පේශි ආතතිය"],[24,"筋固縮","きんこしゅく","පේශි තද වීම"],[24,"筋力低下","きんりょくていか","පේශි ශක්තිය අඩු වීම"],[24,"けいれん","","වලිප්පුව / ගැස්ම"],[24,"下血","げけつ","ගුදයෙන් ලේ යාම"],[24,"血尿","けつにょう","මුත්‍රාවල ලේ"],[24,"幻覚","げんかく","මායාව (නැති දේ දැනීම)"],[24,"幻視","げんし","නැති දේ පෙනීම"],[24,"倦怠感","けんたいかん","මහන්සිය / කම්මැලි ගතිය"],[24,"幻聴","げんちょう","නැති හඬ ඇසීම"],[24,"口渇感","こうかつかん","පිපාසය / කට වියළි බව"],[24,"高血圧","こうけつあつ","අධි රුධිර පීඩනය"],[24,"高血糖","こうけっとう","රුධිරයේ සීනි වැඩි වීම"],[24,"口臭","こうしゅう","කටේ දුගඳ"],[24,"拘縮","こうしゅく","හිරවීම (සන්ධි/පේශි)"],[24,"亢進","こうしん","වැඩි වීම / තීව්‍ර වීම"],[24,"小刻み歩行","こきざみほこう","කෙටි පියවරෙන් ඇවිදීම"],[24,"呼吸困難","こきゅうこんなん","හුස්ම ගැනීමේ අපහසුව"],[24,"昏睡","こんすい","කෝමාව (සිහිසුන් බව)"],[24,"混濁","こんだく","සිහිය අවුල් වීම / බොඳ වීම"],[24,"残尿感","ざんにょうかん","මුත්‍රා ඉතිරි වී ඇති බවක් දැනීම"],[24,"自傷行為","じしょうこうい","තමාටම හානි කර ගැනීම"],[24,"失禁","しっきん","අසංයමය (මල මූත්‍ර පාලනය නොවීම)"],[24,"耳鳴（⇒耳鳴り）","じめい","කන් ඇතුළේ ශබ්දය"],[24,"腫脹","しゅちょう","ඉදිමීම"],[24,"食欲不振","しょくよくふしん","ආහාර අරුචිය"],[24,"神経痛","しんけいつう","ස්නායු වේදනාව"],[24,"浸出液","しんしゅつえき","තුවාලයෙන් වහනය වන දියරය"],[24,"振戦（⇒ふるえ）","しんせん","වෙවුලීම"],[24,"心不全","しんふぜん","හෘදය අකර්මණ්‍යතාව"],[24,"腎不全","じんふぜん","වකුගඩු අකර්මණ්‍යතාව"],[24,"水疱（⇒水ぶくれ）","すいほう","බිබිලි (දිය පිරුණු)"],[24,"すくみ足","すくみあし","පාද හිරවී ඉදිරියට යාමට නොහැකි වීම"],[24,"頭痛","ずつう","හිසරදය"],[24,"すり足","すりあし","පාද ඇදගෙන ඇවිදීම"],[24,"清明","せいめい","සිහිය පැහැදිලි බව"],[24,"咳（⇒咳嗽）","せき","කැස්ස"],[24,"舌根沈下","ぜっこんちんか","දිවේ මුල පසුපසට වැටීම"],[24,"切迫性尿失禁","せっぱくせいにょうしっきん","හදිසි මුත්‍රා අසංයමය"],[24,"尖足","せんそく","පාදය පහළට නැමී හිරවීම"],[24,"喘鳴","ぜんめい","හුස්ම ගන්නා විට ශබ්දය (හීසීම)"],[24,"造設","ぞうせつ","සැකසීම (ස්ටෝමා ආදිය)"],[24,"掻痒感（⇒かゆみ）","そうようかん","කැසීම"],[24,"多飲","たいん","අධික ලෙස ජලය බීම"],[24,"多尿","たにょう","අධික මුත්‍රා"],[24,"ただれ（⇒びらん）","","සමේ තුවාල වීම / දිරීම"],[24,"脱水","だっすい","විජලනය"],[24,"脱肛","だっこう","ගුදය පිටතට පැමිණීම"],[24,"痰","たん","සෙම"],[24,"チアノーゼ","","සයනෝසිස් (තොල්, නිය නිල් වීම)"],[24,"チェーンストークス呼吸","チェーンストークスこきゅう","චේන්-ස්ටෝක්ස් ශ්වසනය"],[24,"窒息","ちっそく","හුස්ම හිරවීම"],[24,"チョークサイン","","හුස්ම හිරවීමේ සංඥාව (බෙල්ල අල්ලා ගැනීම)"],[24,"低血圧","ていけつあつ","අඩු රුධිර පීඩනය"],[24,"低血糖","ていけっとう","රුධිරයේ සීනි අඩු වීම"],[24,"てんかん","","අපස්මාරය"],[24,"動悸","どうき","හදවත වේගයෙන් ගැහෙන බව දැනීම"],[24,"疼痛","とうつう","වේදනාව"],[24,"吐血","とけつ","ලේ වමනය"],[24,"内出血","ないしゅっけつ","අභ්‍යන්තර රුධිර වහනය"],[24,"入眠障害","にゅうみんしょうがい","නින්දට යාමේ අපහසුව"],[24,"尿失禁","にょうしっきん","මුත්‍රා අසංයමය"],[24,"尿閉","にょうへい","මුත්‍රා රැඳී සිටීම (පිට නොවීම)"],[24,"廃用症候群","はいようしょうこうぐん","භාවිත නොකිරීමේ සින්ඩ්‍රෝමය"],[24,"吐き気（⇒嘔気）","はきけ","ඔක්කාරය"],[24,"抜去","ばっきょ","ඉවත් කිරීම (නළ ආදිය)"],[24,"発熱","はつねつ","උණ"],[24,"鼻血（⇒鼻出血）","はなぢ","නාසයෙන් ලේ යාම"],[24,"反射性尿失禁","はんしゃせいにょうしっきん","ප්‍රතීක මුත්‍රා අසංයමය"],[24,"ヒートショック","","උෂ්ණත්ව වෙනසෙන් ඇතිවන කම්පනය"],[24,"被害妄想","ひがいもうそう","පීඩා විඳින බවට මිථ්‍යා විශ්වාසය"],[24,"鼻出血（⇒鼻血）","びしゅっけつ","නාසයෙන් ලේ යාම"],[24,"表皮剥離","ひょうひはくり","සමේ පිටත ස්ථරය ගැලවීම"],[24,"びらん（⇒ただれ）","","ශ්ලේෂ්මල / සම ඛාදනය"],[24,"頻尿","ひんにょう","නිතර මුත්‍රා කිරීම"],[24,"頻脈","ひんみゃく","නාඩි වේගය වැඩි වීම"],[24,"腹圧性尿失禁","ふくあつせいにょうしっきん","ආතති මුත්‍රා අසංයමය (කැස්සේදී ආදී)"],[24,"腹水","ふくすい","උදරයේ ජලය රැස් වීම"],[24,"腹痛","ふくつう","බඩේ කැක්කුම"],[24,"浮腫（⇒むくみ）","ふしゅ","ඉදිමුම"],[24,"不整脈","ふせいみゃく","අක්‍රමවත් හෘද ස්පන්දනය"],[24,"不定愁訴","ふていしゅうそ","නිශ්චිත නොවන අපහසුතා පැමිණිලි"],[24,"ふるえ（⇒振戦）","","වෙවුලීම"],[24,"フレイル","","වයසට යාමේ දුර්වලතාව"],[24,"便失禁","べんしっきん","මලපහ අසංයමය"],[24,"便秘","べんぴ","මලබද්ධය"],[24,"乏尿","ぼうにょう","මුත්‍රා අඩු වීම"],[24,"発作","ほっさ","හදිසි ආබාධය / ප්‍රහාරය"],[24,"発疹","ほっしん","සමේ කුෂ්ඨ / පළු"],[24,"発赤","ほっせき","රතු වීම"],[24,"水ぶくれ（⇒水疱）","みずぶくれ","දිය බිබිලි"],[24,"耳鳴り（⇒耳鳴）","みみなり","කන් ඇතුළේ ශබ්දය"],[24,"むくみ（⇒浮腫）","","ඉදිමුම"],[24,"無呼吸","むこきゅう","හුස්ම නතර වීම"],[24,"むせ込み","むせこみ","හිරවී කැස්ස"],[24,"胸やけ","むねやけ","පපුවේ දැවිල්ල"],[24,"めまい","","ක්ලාන්තය / කරකැවිල්ල"],[24,"めやに（⇒眼脂）","","ඇසේ කබ"],[24,"妄想","もうそう","මිථ්‍යා විශ්වාසය"],[24,"網膜剥離","もうまくはくり","දෘෂ්ටිවිතානය ගැලවීම"],[24,"薬剤耐性","やくざいたいせい","ඖෂධ ප්‍රතිරෝධය"],[24,"夜盲","やもう","රාත්‍රී අන්ධතාව"],[24,"陽性症状","ようせいしょうじょう","ධනාත්මක රෝග ලක්ෂණ (මායා, මිථ්‍යා විශ්වාස)"],[24,"腰痛","ようつう","කොන්දේ කැක්කුම"],[24,"冷汗","れいかん","සීතල දහඩිය"],[25,"医療行為","いりょうこうい","වෛද්‍ය ක්‍රියාව"],[25,"イレオストミー（⇒回腸人工肛門）","","ශේෂාන්ත්‍ර ස්ටෝමාව (ඉලියොස්ටොමි)"],[25,"胃ろう（⇒PEG）","いろう","ආමාශයට සෘජු ආහාර නළය (PEG)"],[25,"胃ろう経管栄養","いろうけいかんえいよう","ආමාශ නළයෙන් ආහාර දීම"],[25,"医薬品","いやくひん","ඖෂධ"],[25,"インシュリン（⇒インスリン）","","ඉන්සියුලින්"],[25,"インシュリン注射","インシュリンちゅうしゃ","ඉන්සියුලින් එන්නත"],[25,"インスリン（⇒インシュリン）","","ඉන්සියුලින්"],[25,"ウロストミー（⇒人工膀胱）","","මුත්‍රා ස්ටෝමාව (යූරොස්ටොමි)"],[25,"栄養剤","えいようざい","පෝෂණ අතිරේක"],[25,"AED（⇒自動体外式除細動器）","えーいーでぃー","ස්වයංක්‍රීය බාහිර ඩිෆිබ්‍රිලේටරය"],[25,"延命治療","えんめいちりょう","ජීවිතය දීර්ඝ කිරීමේ ප්‍රතිකාර"],[25,"応急手当","おうきゅうてあて","ප්‍රථමාධාර"],[25,"回腸人工肛門（⇒イレオストミー）","かいちょうじんこうこうもん","ශේෂාන්ත්‍ර කෘත්‍රිම ගුද මාර්ගය"],[25,"喀痰吸引","かくたんきゅういん","සෙම ඇද ඉවත් කිරීම (සක්ෂන්)"],[25,"関節可動域訓練（⇒ROM）","かんせつかどういきくんれん","සන්ධි චලන පරාස ව්‍යායාම"],[25,"気管切開","きかんせっかい","ශ්වාසනාලය සිදුරු කිරීම (ට්‍රැකියොස්ටොමි)"],[25,"義肢","ぎし","කෘත්‍රිම අත/පාදය"],[25,"機能訓練","きのうくんれん","ක්‍රියාකාරී පුහුණුව"],[25,"吸引圧","きゅういんあつ","ඇදීමේ පීඩනය"],[25,"救命処置","きゅうめいしょち","ජීවිතය බේරා ගැනීමේ ප්‍රතිකාර"],[25,"胸骨圧迫","きょうこつあっぱく","පපුව තද කිරීම (CPR)"],[25,"経管栄養法","けいかんえいようほう","නළයෙන් ආහාර දීමේ ක්‍රමය"],[25,"経鼻経管栄養","けいびけいかんえいよう","නාසය හරහා නළයෙන් ආහාර දීම"],[25,"抗うつ剤","こううつざい","විෂාද නාශක ඖෂධ"],[25,"口腔内喀痰吸引","こうくうないかくたんきゅういん","මුඛයෙන් සෙම ඇද ඉවත් කිරීම"],[25,"抗精神病薬","こうせいしんびょうやく","ප්‍රති මනෝ රෝග ඖෂධ"],[25,"向精神薬","こうせいしんやく","මනෝ ක්‍රියාකාරී ඖෂධ"],[25,"在宅酸素療法（⇒HOT）","ざいたくさんそりょうほう","නිවසේ ඔක්සිජන් ප්‍රතිකාරය"],[25,"酸素吸入","さんそきゅうにゅう","ඔක්සිජන් ලබා දීම"],[25,"止血","しけつ","ලේ ගැලීම නැවැත්වීම"],[25,"自動体外式除細動器（⇒AED）","じどうたいがいしきじょさいどうき","ස්වයංක්‍රීය බාහිර ඩිෆිබ්‍රිලේටරය"],[25,"消化管ストーマ（⇒人工肛門）","しょうかかんストーマ","ආහාර මාර්ග ස්ටෝමාව"],[25,"人工肛門（⇒消化管ストーマ）","じんこうこうもん","කෘත්‍රිම ගුද මාර්ගය"],[25,"人工呼吸","じんこうこきゅう","කෘත්‍රිම ශ්වසනය"],[25,"人工透析","じんこうとうせき","රුධිර කාන්දු පෙරීම (ඩයලිසිස්)"],[25,"人工膀胱（⇒ウロストミー）","じんこうぼうこう","කෘත්‍රිම මුත්‍රාශය"],[25,"心肺蘇生法","しんぱいそせいほう","හෘද පෙනහළු ප්‍රතිජීවනය (CPR)"],[25,"ステロイド剤（⇒副腎皮質ホルモン剤）","ステロイドざい","ස්ටෙරොයිඩ් ඖෂධ"],[25,"腸ろう経管栄養","ちょうろうけいかんえいよう","අන්ත්‍ර නළයෙන් ආහාර දීම"],[25,"治療食","ちりょうしょく","ප්‍රතිකාර ආහාර වේල"],[25,"摘便","てきべん","ඇඟිල්ලෙන් මලපහ ඉවත් කිරීම"],[25,"点滴静脈内注射（⇒点滴注射）","てんてきじょうみゃくないちゅうしゃ","ශිරාගත සේලයින් (ඩ්‍රිප්)"],[25,"点滴注射（⇒点滴静脈内注射）","てんてきちゅうしゃ","සේලයින් දීම (ඩ්‍රිප්)"],[25,"導尿","どうにょう","කැතීටරයෙන් මුත්‍රා ඉවත් කිරීම"],[25,"鼻腔内喀痰吸引","びくうないかくたんきゅういん","නාසයෙන් සෙම ඇද ඉවත් කිරීම"],[25,"副腎皮質ホルモン剤（⇒ステロイド剤）","ふくじんひしつホルモンざい","කෝටිකොස්ටෙරොයිඩ් ඖෂධ"],[25,"PEG（⇒胃ろう）","ぺぐ","ආමාශයට සෘජු ආහාර නළය"],[25,"HOT（⇒在宅酸素療法）","ほっと","නිවසේ ඔක්සිජන් ප්‍රතිකාරය"],[25,"流動食","りゅうどうしょく","දියර ආහාර"],[25,"ROM（⇒関節可動域訓練）","ろむ","සන්ධි චලන පරාස ව්‍යායාම"],[26,"外用薬","がいようやく","බාහිර භාවිත ඖෂධ"],[26,"緩下剤（⇒下剤）","かんげざい","මෘදු විරේචක"],[26,"浣腸","かんちょう","එනීමාව"],[26,"下剤（⇒緩下剤）","げざい","විරේචක"],[26,"誤薬","ごやく","වැරදි ඖෂධ දීම"],[26,"座薬","ざやく","ගුදයට දමන ඖෂධ (සපොසිටරි)"],[26,"湿布（薬）","しっぷ（やく）","ඖෂධ පැලැස්තරය"],[26,"錠剤","じょうざい","පෙත්ත"],[26,"睡眠薬","すいみんやく","නින්ද පෙති"],[26,"舌下錠","ぜっかじょう","දිව යට තබන පෙත්ත"],[26,"貼布","ちょうふ","ඇලවීම (පැලැස්තර)"],[26,"鎮痛剤","ちんつうざい","වේදනා නාශක"],[26,"点眼（薬）","てんがん（やく）","ඇස් බෙහෙත් බිංදු"],[26,"点鼻（薬）","てんび（やく）","නාසයට දමන බෙහෙත් බිංදු"],[26,"塗布","とふ","ආලේප කිරීම"],[26,"内服","ないふく","මුඛයෙන් ගැනීම"],[26,"内服薬（⇒内用薬）","ないふくやく","මුඛයෙන් ගන්නා ඖෂධ"],[26,"内用薬（⇒内服薬）","ないようやく","මුඛයෙන් ගන්නා ඖෂධ"],[26,"軟膏","なんこう","ආලේපන (ඔයින්ට්මන්ට්)"],[26,"副作用","ふくさよう","අතුරු ආබාධ"],[26,"服薬","ふくやく","බෙහෙත් ගැනීම"],[26,"服用","ふくよう","බෙහෙත් පානය කිරීම"],[27,"アルツハイマー型認知症","アルツハイマーがたにんちしょう","ඇල්සයිමර් වර්ගයේ ඩිමෙන්ෂියාව"],[27,"意識混濁","いしきこんだく","සිහිය බොඳ වීම"],[27,"意識障害","いしきしょうがい","සිහිය පිළිබඳ ආබාධ"],[27,"異食","いしょく","ආහාර නොවන දේ කෑම"],[27,"異物収集（⇒収集癖／蒐集癖）","いぶつしゅうしゅう","අනවශ්‍ය දේවල් එකතු කිරීම"],[27,"MCI（⇒軽度認知機能障害）","えむしーあい","මෘදු සංජානන ආබාධය"],[27,"記憶障害","きおくしょうがい","මතක ආබාධය"],[27,"クロイツフェルト・ヤコブ病","クロイツフェルト・ヤコブびょう","ක්‍රොයිට්ස්ෆෙල්ට්-ජේකොබ් රෝගය"],[27,"軽度認知機能障害（⇒MCI）","けいどにんちきのうしょうがい","මෘදු සංජානන ආබාධය"],[27,"血管性認知症","けっかんせいにんちしょう","රුධිර නාල ආශ්‍රිත ඩිමෙන්ෂියාව"],[27,"見当識障害（⇒失見当）","けんとうしきしょうがい","කාලය, ස්ථානය, පුද්ගලයා හඳුනා ගැනීමේ ආබාධය"],[27,"健忘（⇒もの忘れ）","けんぼう","අමතක වීම (ස්මෘති භ්‍රංශය)"],[27,"行動・心理症状（⇒BPSD）","こうどう・しんりしょうじょう","ඩිමෙන්ෂියාවේ හැසිරීම් හා මානසික ලක්ෂණ"],[27,"硬膜下血腫（⇒慢性硬膜下血腫）","こうまくかけっしゅ","මොළයේ දෘඪ තාටිකාව යට ලේ කැටි ගැසීම"],[27,"作話","さくわ","නොවූ දේ කීම (මතක හිස්තැන් පිරවීම)"],[27,"失見当（⇒見当識障害）","しつけんとう","දිශානතිය නැති වීම"],[27,"失語","しつご","කථන හැකියාව නැති වීම"],[27,"失行","しっこう","දන්නා ක්‍රියා කිරීමට නොහැකි වීම"],[27,"実行機能障害","じっこうきのうしょうがい","සැලසුම් කර ක්‍රියා කිරීමේ ආබාධය"],[27,"失調","しっちょう","සමබරතාව නැති වීම (ඇටැක්සියාව)"],[27,"失認","しつにん","හඳුනා ගැනීමට නොහැකි වීම"],[27,"若年性認知症","じゃくねんせいにんちしょう","තරුණ වයසේ ඩිමෙන්ෂියාව"],[27,"収集癖／蒐集癖（⇒異物収集）","しゅうしゅうへき","දේවල් එකතු කිරීමේ පුරුද්ද"],[27,"周辺症状","しゅうへんしょうじょう","ද්විතීයික (පර්යන්ත) රෝග ලක්ෂණ"],[27,"常同行動","じょうどうこうどう","එකම ක්‍රියාව නැවත නැවත කිරීම"],[27,"正常圧水頭症","せいじょうあつすいとうしょう","සාමාන්‍ය පීඩන මොළයේ ජලය රැස් වීම"],[27,"前頭側頭型認知症","ぜんとうそくとうがたにんちしょう","ඉදිරි-ශංඛ ඛණ්ඩිකා ඩිමෙන්ෂියාව"],[27,"せん妄","せんもう","ව්‍යාකූල මානසික තත්ත්වය (ඩිලීරියම්)"],[27,"中核症状","ちゅうかくしょうじょう","මූලික රෝග ලක්ෂණ"],[27,"昼夜逆転","ちゅうやぎゃくてん","දිවා රාත්‍රී පෙරළීම (දවල් නිදා රෑ අවදි)"],[27,"認知症","にんちしょう","ඩිමෙන්ෂියාව"],[27,"パーソンセンタードケア","","පුද්ගල කේන්ද්‍රීය රැකවරණය"],[27,"徘徊","はいかい","ඉබාගාතේ ඇවිදීම"],[27,"BPSD（⇒行動・心理症状）","びーぴーえすでぃー","ඩිමෙන්ෂියාවේ හැසිරීම් හා මානසික ලක්ෂණ"],[27,"不穏状態","ふおんじょうたい","නොසන්සුන් තත්ත්වය"],[27,"不潔行為","ふけつこうい","අපිරිසිදු හැසිරීම (මල ඇල්ලීම ආදී)"],[27,"慢性硬膜下血腫（⇒硬膜下血腫）","まんせいこうまくかけっしゅ","නිදන්ගත දෘඪ තාටිකා යට ලේ කැටිය"],[27,"もの忘れ（⇒健忘）","ものわすれ","අමතක වීම"],[27,"抑うつ","よくうつ","මානසික අවපීඩනය"],[27,"レビー小体型認知症","レビーしょうたいがたにんちしょう","ලේවි සිරුරු ඩිමෙන්ෂියාව"],[28,"アスペルガー症候群","アスペルガーしょうこうぐん","ඇස්පර්ජර් සින්ඩ්‍රෝමය"],[28,"アルコール依存症","アルコールいぞんしょう","මත්පැන් ඇබ්බැහිය"],[28,"ウェルニッケ失語（⇒感覚性失語）","ウェルニッケしつご","වර්නිකේ කථන ආබාධය (තේරුම් ගැනීම අපහසු)"],[28,"運動機能障害","うんどうきのうしょうがい","චලන ක්‍රියාකාරී ආබාධය"],[28,"運動性失語（⇒ブローカ失語）","うんどうせいしつご","චලන කථන ආබාධය (කතා කිරීම අපහසු)"],[28,"エイズ（⇒後天性免疫不全症候群）","","ඒඩ්ස්"],[28,"ALS（⇒筋萎縮性側索硬化症）","えーえるえす","ඇමයොට්‍රොෆික් පාර්ශ්වික ස්ක්ලෙරෝසිස් (ALS)"],[28,"ADHD（⇒注意欠陥多動性障害）","えーでぃーえいちでぃー","අවධාන ඌනතා අධි ක්‍රියාකාරී ආබාධය"],[28,"LD（⇒学習障害）","えるでぃー","ඉගෙනුම් ආබාධය"],[28,"嚥下障害","えんげしょうがい","ගිලීමේ අපහසුව"],[28,"オストメイト","","ස්ටෝමාවක් ඇති පුද්ගලයා"],[28,"学習障害（⇒LD）","がくしゅうしょうがい","ඉගෙනුම් ආබාධය"],[28,"感音性難聴","かんおんせいなんちょう","ස්නායුමය බිහිරි බව"],[28,"感覚性失語（⇒ウェルニッケ失語）","かんかくせいしつご","සංවේදී කථන ආබාධය"],[28,"感情失禁","かんじょうしっきん","හැඟීම් පාලනය කර ගැනීමට නොහැකි වීම"],[28,"吃音（⇒どもり）","きつおん","ගොත ගැසීම"],[28,"気分障害","きぶんしょうがい","මනෝභාව ආබාධය"],[28,"強度行動障害","きょうどこうどうしょうがい","දැඩි හැසිරීම් ආබාධය"],[28,"筋萎縮性側索硬化症（⇒ALS）","きんいしゅくせいそくさくこうかしょう","ඇමයොට්‍රොෆික් පාර්ශ්වික ස්ක්ලෙරෝසිස් (ALS)"],[28,"筋ジストロフィー症","きんジストロフィーしょう","මාංශ පේශි ක්ෂය රෝගය (මස්කියුලර් ඩිස්ට්‍රොෆි)"],[28,"言語（機能）障害","げんご（きのう）しょうがい","භාෂා (ක්‍රියාකාරී) ආබාධය"],[28,"構音障害","こうおんしょうがい","උච්චාරණ ආබාධය"],[28,"高次脳機能障害","こうじのうきのうしょうがい","ඉහළ මොළ ක්‍රියාකාරී ආබාධය"],[28,"後天性免疫不全症候群（⇒エイズ）","こうてんせいめんえきふぜんしょうこうぐん","අත්පත් කරගත් ප්‍රතිශක්ති ඌනතා සින්ඩ්‍රෝමය (ඒඩ්ස්)"],[28,"広汎性発達障害","こうはんせいはったつしょうがい","පුළුල් සංවර්ධන ආබාධය"],[28,"視覚障害","しかくしょうがい","දෘෂ්ටි ආබාධය"],[28,"自助グループ（⇒セルフヘルプグループ）","じじょグループ","ස්වයං උපකාර කණ්ඩායම"],[28,"肢体不自由","したいふじゆう","ශාරීරික ආබාධ (අත් පා)"],[28,"失語症","しつごしょう","කථන ආබාධය (ඇෆේසියාව)"],[28,"失明","しつめい","අන්ධ වීම"],[28,"自閉症スペクトラム障害","じへいしょうスペクトラムしょうがい","ඔටිසම් වර්ණාවලි ආබාධය"],[28,"視野狭窄","しやきょうさく","දෘෂ්ටි ක්ෂේත්‍රය පටු වීම"],[28,"弱視（⇒ロービジョン）","じゃくし","දුර්වල පෙනීම"],[28,"視野欠損","しやけっそん","දෘෂ්ටි ක්ෂේත්‍රයේ කොටසක් නොපෙනීම"],[28,"人格障害（⇒パーソナリティ障害）","じんかくしょうがい","පෞරුෂ ආබාධය"],[28,"腎機能障害","じんきのうしょうがい","වකුගඩු ක්‍රියාකාරී ආබාධය"],[28,"心臓機能障害","しんぞうきのうしょうがい","හෘද ක්‍රියාකාරී ආබාධය"],[28,"身体障害","しんたいしょうがい","ශාරීරික ආබාධ"],[28,"心的外傷後ストレス障害（⇒PTSD）","しんてきがいしょうごストレスしょうがい","පශ්චාත් කම්පන ආතති ආබාධය"],[28,"精神障害","せいしんしょうがい","මානසික ආබාධ"],[28,"脊髄損傷","せきずいそんしょう","සුෂුම්නාවට හානි වීම"],[28,"摂食障害","せっしょくしょうがい","ආහාර ගැනීමේ ආබාධ"],[28,"セルフヘルプグループ（⇒自助グループ）","","ස්වයං උපකාර කණ්ඩායම"],[28,"全盲","ぜんもう","සම්පූර්ණ අන්ධභාවය"],[28,"双極性障害","そうきょくせいしょうがい","ද්විධ්‍රැව ආබාධය"],[28,"体幹機能障害","たいかんきのうしょうがい","කඳේ ක්‍රියාකාරී ආබාධය"],[28,"ダウン症候群","ダウンしょうこうぐん","ඩවුන් සින්ඩ්‍රෝමය"],[28,"脱抑制","だつよくせい","ආත්ම පාලනය නැති වීම"],[28,"知的障害","ちてきしょうがい","බුද්ධිමය ආබාධය"],[28,"注意欠陥多動性障害（⇒ADHD）","ちゅういけっかんたどうせいしょうがい","අවධාන ඌනතා අධි ක්‍රියාකාරී ආබාධය"],[28,"中心暗点","ちゅうしんあんてん","දෘෂ්ටියේ මැද නොපෙනීම"],[28,"聴覚障害","ちょうかくしょうがい","ශ්‍රවණ ආබාධය"],[28,"重複障害","ちょうふくしょうがい","බහු ආබාධ"],[28,"直腸機能障害","ちょくちょうきのうしょうがい","ගුදාන්ත්‍ර ක්‍රියාකාරී ආබාධය"],[28,"伝音性難聴","でんおんせいなんちょう","සන්නයන බිහිරි බව"],[28,"統合失調症","とうごうしっちょうしょう","භින්නෝන්මාදය (ස්කිසොෆ්‍රීනියාව)"],[28,"どもり（⇒吃音）","","ගොත ගැසීම"],[28,"難聴","なんちょう","ඇසීමේ අපහසුව"],[28,"脳性麻痺","のうせいまひ","මස්තිෂ්ක අංශභාගය (සෙරිබ්‍රල් පෝල්සි)"],[28,"パーソナリティ障害（⇒人格障害）","パーソナリティしょうがい","පෞරුෂ ආබාධය"],[28,"発達障害","はったつしょうがい","සංවර්ධන ආබාධ"],[28,"パニック障害","パニックしょうがい","භීතිකා ආබාධය (පැනික්)"],[28,"半側空間無視","はんそくくうかんむし","එක් පැත්තක අවකාශය නොසලකා හැරීම"],[28,"ピア・カウンセリング","","සම වයස/සම තත්ත්ව උපදේශනය"],[28,"PTSD（⇒心的外傷後ストレス障害）","ぴーてぃーえすでぃー","පශ්චාත් කම්පන ආතති ආබාධය"],[28,"ブローカ失語（⇒運動性失語）","ブローカしつご","බ්‍රෝකා කථන ආබාධය"],[28,"平衡機能障害","へいこうきのうしょうがい","සමබරතා ආබාධය"],[28,"盲ろう","もうろう","අන්ධ හා බිහිරි බව"],[28,"ろうあ","","බිහිරි හා ගොළු බව"],[28,"ロービジョン（⇒弱視）","","දුර්වල පෙනීම"],[29,"運動麻痺","うんどうまひ","චලන අංශභාගය"],[29,"片麻痺","かたまひ","ශරීරයේ එක් පැත්තක අංශභාගය"],[29,"感覚麻痺","かんかくまひ","සංවේදන අංශභාගය (හිරි වැටීම)"],[29,"患側","かんそく","ආබාධිත පැත්ත"],[29,"健側","けんそく","නිරෝගී පැත්ත"],[29,"四肢麻痺","ししまひ","අත් පා හතරේම අංශභාගය"],[29,"全身麻痺","ぜんしんまひ","මුළු ශරීරයේම අංශභාගය"],[29,"単麻痺","たんまひ","එක් ගාත්‍රයක අංශභාගය"],[29,"対麻痺","ついまひ","කකුල් දෙකේම අංශභාගය"],[29,"半身麻痺","はんしんまひ","ශරීරයේ අඩක අංශභාගය"],[29,"不完全麻痺（⇒不全麻痺）","ふかんぜんまひ","අසම්පූර්ණ අංශභාගය"],[29,"不全麻痺（⇒不完全麻痺）","ふぜんまひ","අසම්පූර්ණ අංශභාගය"],[29,"麻痺","まひ","අංශභාගය"],[30,"インフルエンザ","","ඉන්ෆ්ලුවෙන්සා"],[30,"ウイルス","","වෛරසය"],[30,"HIV（⇒ヒト免疫不全ウイルス）","えっちあいぶい","මානව ප්‍රතිශක්ති ඌනතා වෛරසය"],[30,"MRSA（⇒メチシリン耐性黄色ブドウ球菌）","えむあーるえすえー","මෙතිසිලින් ප්‍රතිරෝධී ස්ටැෆිලොකොකස්"],[30,"O157（⇒腸管出血性大腸菌）","おーいちごーなな","O157 ඊ. කෝලයි බැක්ටීරියාව"],[30,"カンピロバクター感染症","カンピロバクターかんせんしょう","කැම්පිලොබැක්ටර් ආසාදනය"],[30,"細菌","さいきん","බැක්ටීරියා"],[30,"サルモネラ菌","サルモネラきん","සැල්මොනෙලා බැක්ටීරියාව"],[30,"大腸菌","だいちょうきん","ඊ. කෝලයි බැක්ටීරියාව"],[30,"腸管出血性大腸菌（⇒O157）","ちょうかんしゅっけつせいだいちょうきん","අන්ත්‍ර රුධිර වහන ඊ. කෝලයි"],[30,"尿路感染症","にょうろかんせんしょう","මුත්‍රා මාර්ග ආසාදනය"],[30,"ノロウイルス","","නොරෝ වෛරසය"],[30,"ノロウイルス感染症","ノロウイルスかんせんしょう","නොරෝ වෛරස ආසාදනය"],[30,"ヒト免疫不全ウイルス（⇒HIV）","ヒトめんえきふぜんウイルス","මානව ප්‍රතිශක්ති ඌනතා වෛරසය"],[30,"病原体","びょうげんたい","රෝග කාරකය"],[30,"日和見感染","ひよりみかんせん","අවස්ථාවාදී ආසාදනය"],[30,"不顕性感染","ふけんせいかんせん","රෝග ලක්ෂණ නොපෙන්වන ආසාදනය"],[30,"保菌者","ほきんしゃ","විෂබීජ වාහකයා"],[30,"メチシリン耐性黄色ブドウ球菌（⇒MRSA）","メチシリンたいせいおうしょくブドウきゅうきん","මෙතිසිලින් ප්‍රතිරෝධී ස්ටැෆිලොකොකස් ඕරියස්"],[31,"愛着（⇒アタッチメント）","あいちゃく","බැඳීම"],[31,"アイデンティティ","","අනන්‍යතාව"],[31,"アタッチメント（⇒愛着）","","බැඳීම"],[31,"安全欲求","あんぜんよっきゅう","ආරක්ෂාව පිළිබඳ අවශ්‍යතාව"],[31,"意思","いし","අදහස / කැමැත්ත"],[31,"依存","いぞん","යැපීම"],[31,"意味記憶","いみきおく","අර්ථ මතකය (දැනුම)"],[31,"意欲","いよく","උනන්දුව / කැමැත්ත"],[31,"エピソード記憶","エピソードきおく","සිදුවීම් මතකය"],[31,"基本的欲求","きほんてきよっきゅう","මූලික අවශ්‍යතා"],[31,"感覚記憶","かんかくきおく","සංවේදී මතකය"],[31,"記銘","きめい","මතකයේ තබා ගැනීම"],[31,"欠乏欲求","けつぼうよっきゅう","ඌනතා අවශ්‍යතා"],[31,"再生（⇒想起）","さいせい","මතකයෙන් නැවත ගෙන ඒම"],[31,"作業記憶（⇒ワーキングメモリー）","さぎょうきおく","ක්‍රියාකාරී මතකය"],[31,"自己実現欲求","じこじつげんよっきゅう","ස්වයං සාක්ෂාත්කරණ අවශ්‍යතාව"],[31,"社会的欲求","しゃかいてきよっきゅう","සමාජීය අවශ්‍යතා"],[31,"焦燥感","しょうそうかん","නොඉවසිලිමත් කලබලය"],[31,"承認欲求","しょうにんよっきゅう","පිළිගැනීමේ (ගෞරවයේ) අවශ්‍යතාව"],[31,"所属・愛情欲求","しょぞく・あいじょうよっきゅう","අයත් වීම හා ආදරය පිළිබඳ අවශ්‍යතාව"],[31,"成長欲求","せいちょうよっきゅう","වර්ධන අවශ්‍යතා"],[31,"生理的欲求","せいりてきよっきゅう","කායික අවශ්‍යතා"],[31,"想起（⇒再生）","そうき","සිහිපත් කිරීම"],[31,"喪失感","そうしつかん","අහිමි වීමේ හැඟීම"],[31,"喪失体験","そうしつたいけん","අහිමි වීමේ අත්දැකීම"],[31,"退行","たいこう","ආපසු ළමා හැසිරීමට යාම"],[31,"短期記憶","たんききおく","කෙටි කාලීන මතකය"],[31,"長期記憶","ちょうききおく","දිගු කාලීන මතකය"],[31,"陳述記憶","ちんじゅつきおく","ප්‍රකාශිත මතකය (වචනයෙන් කිව හැකි)"],[31,"適応機制","てきおうきせい","අනුවර්තන යාන්ත්‍රණය"],[31,"手続き記憶","てつづききおく","ක්‍රියා පටිපාටි මතකය (ශරීරයෙන් මතක තබා ගත්)"],[31,"動機づけ","どうきづけ","අභිප්‍රේරණය"],[31,"バーンアウト","","දැඩි වෙහෙස / දැවී යාම"],[31,"非陳述記憶","ひちんじゅつきおく","ප්‍රකාශ නොවන මතකය"],[31,"不安感","ふあんかん","කාංසාව"],[31,"保持","ほじ","රඳවා ගැනීම"],[31,"無意識","むいしき","අවිඥානය"],[31,"無力感","むりょくかん","අසරණ බවේ හැඟීම"],[31,"欲求","よっきゅう","අවශ්‍යතාව"],[31,"欲求階層説","よっきゅうかいそうせつ","මැස්ලෝගේ අවශ්‍යතා ධුරාවලිය"],[31,"欲求不満","よっきゅうふまん","කලකිරීම"],[31,"ワーキングメモリー（⇒作業記憶）","","ක්‍රියාකාරී මතකය"],[32,"イルリガートル","","ඉරිගේටරය (ආහාර දියර බඳුන)"],[32,"気管カニューレ","きかんカニューレ","ශ්වාසනාල කැනියුලාව"],[32,"吸引器","きゅういんき","සක්ෂන් යන්ත්‍රය"],[32,"吸引チューブ","きゅういんチューブ","සක්ෂන් නළය"],[32,"血圧計","けつあつけい","රුධිර පීඩන මානය"],[32,"酸素カニューレ","さんそカニューレ","ඔක්සිජන් කැනියුලාව"],[32,"酸素濃縮器","さんそのうしゅくき","ඔක්සිජන් සාන්ද්‍රකය"],[32,"酸素ボンベ","さんそボンベ","ඔක්සිජන් සිලින්ඩරය"],[32,"人工呼吸器","じんこうこきゅうき","කෘත්‍රිම ශ්වසන යන්ත්‍රය (වෙන්ටිලේටරය)"],[32,"体温計","たいおんけい","උෂ්ණත්වමානය"],[32,"パルスオキシメーター","","පල්ස් ඔක්සිමීටරය"],[32,"ペースメーカー","","පේස්මේකරය"],[32,"留置カテーテル","りゅうちカテーテル","රඳවා තබන කැතීටරය"],[33,"解釈","かいしゃく","අර්ථකථනය"],[33,"画一的","かくいつてき","ඒකාකාරී"],[33,"過剰","かじょう","අධික"],[33,"挙上","きょじょう","ඉහළට එසවීම"],[33,"禁忌","きんき","තහනම් (නොකළ යුතු)"],[33,"軽減","けいげん","අඩු කිරීම / සැහැල්ලු කිරීම"],[33,"軽微","けいび","සුළු"],[33,"五感","ごかん","ඉන්ද්‍රියයන් පහ"],[33,"錯覚","さっかく","මායාව / වැරදි වැටහීම"],[33,"促進","そくしん","ප්‍රවර්ධනය"],[33,"多角的","たかくてき","විවිධ කෝණවලින්"],[33,"適宜","てきぎ","අවශ්‍ය පරිදි"],[33,"匿名","とくめい","නිර්නාමික"],[33,"任意","にんい","ස්වේච්ඡා / අභිමත"],[33,"能力","のうりょく","හැකියාව"],[33,"頻回","ひんかい","නිතර වාර ගණනක්"],[33,"頻繁","ひんぱん","නිතර නිතර"],[33,"変性","へんせい","පරිහානිය"],[33,"変容","へんよう","වෙනස් වීම / පරිවර්තනය"],[33,"余暇","よか","විවේක කාලය"],[33,"抑圧","よくあつ","යටපත් කිරීම"],[33,"抑制","よくせい","පාලනය කිරීම / සීමා කිරීම"]]}</script>
+<script>
+(function(){
+'use strict';
+
+var KEY = 'kaigo-yougo-si-v1';
+var RAW = JSON.parse(document.getElementById('seed').textContent);
+var FIELDS = ['人間と社会', '介護', 'こころとからだのしくみ', 'その他'];
+var CATS = RAW.cats;   // [[name, field], ...]
+var QN = 10;
+var SCOPELIST = [['all','すべて'],['todo','未習・まだ'],['known','覚えた'],['miss','間違えた語']];
+
+/* ---------- data ---------- */
+var items = RAW.terms.map(function(a, i){
+  // a = [cat, word, reading, sinhala]
+  var w = a[1], ref = '';
+  var m = w.match(/^(.*?)（⇒\s*(.+)）$/);
+  if(m){ w = m[1]; ref = m[2]; }
+  return {id: String(i + 1), no: i + 1, c: a[0], f: CATS[a[0]][1], w: w, r: a[2] || '', si: a[3], ref: ref};
+});
+var byId = {}, byWord = {};
+items.forEach(function(it){ byId[it.id] = it; byWord[it.w] = it; });
+function hasKanji(s){ return /[㐀-鿿々]/.test(s); }
+
+/* ---------- storage ---------- */
+var P = {status:{}, miss:{}, stats:{n:0,c:0}, set:{field:'all', cat:'all', scope:'all', order:'seq', face:'ja', qmode:'meaning', last:''}};
+var storeOk = true;
+try{
+  var raw = localStorage.getItem(KEY);
+  if(raw){
+    var d = JSON.parse(raw);
+    if(d && typeof d === 'object'){
+      P.status = d.status || {}; P.miss = d.miss || {}; P.stats = d.stats || {n:0,c:0};
+      var s0 = d.set || {};
+      for(var key in P.set){ if(typeof s0[key] === 'string') P.set[key] = s0[key]; }
+    }
+  }
+}catch(e){ storeOk = false; }
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(P)); }
+  catch(e){ if(storeOk){ storeOk = false; toast('ブラウザに保存できません。'); } }
+}
+
+/* ---------- helpers ---------- */
+function $(sel){ return document.querySelector(sel); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function shuffle(a){ for(var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+var tt;
+function toast(m){ var el = $('#toast'); el.textContent = m; el.classList.add('show'); clearTimeout(tt); tt = setTimeout(function(){ el.classList.remove('show'); }, 2600); }
+function stat(id){ return P.status[id] || ''; }
+function counts(list){ var k = 0, a = 0; list.forEach(function(it){ var s = stat(it.id); if(s === 'k') k++; else if(s === 'a') a++; }); return {k:k, a:a, n:list.length}; }
+function inRange(it){
+  if(P.set.field !== 'all' && String(it.f) !== P.set.field) return false;
+  if(P.set.cat !== 'all' && String(it.c) !== P.set.cat) return false;
+  return true;
+}
+function matches(it){
+  if(!inRange(it)) return false;
+  var sc = P.set.scope, s = stat(it.id);
+  if(sc === 'todo') return s !== 'k';
+  if(sc === 'known') return s === 'k';
+  if(sc === 'miss') return !!P.miss[it.id];
+  return true;
+}
+var canSpeak = 'speechSynthesis' in window;
+function speak(text){
+  if(!canSpeak) return;
+  try{
+    speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text); u.lang = 'ja-JP'; u.rate = 0.85;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function sayBtn(it){ return canSpeak ? '<button type="button" class="say" data-act="say" data-id="' + it.id + '" aria-label="読み方を聞く">🔊 聞く</button>' : ''; }
+function yomi(it){ return it.r || it.w; }
+
+/* ---------- state ---------- */
+var S = {view:'study', deck:[], idx:0, revealed:false, quiz:null, confirm:null, q:'', listN:60, dirty:false};
+function rebuildDeck(startId){
+  var list = items.filter(matches);
+  if(P.set.order === 'rand') shuffle(list);
+  S.deck = list.map(function(it){ return it.id; });
+  var want = startId || (P.set.order === 'seq' ? P.set.last : '');
+  var ix = want ? S.deck.indexOf(want) : -1;
+  S.idx = ix >= 0 ? ix : 0; S.revealed = false; S.dirty = false;
+}
+function setIdx(n){
+  S.idx = n; S.revealed = false;
+  var id = S.deck[n];
+  if(id && P.set.order === 'seq'){ P.set.last = id; save(); }
+}
+
+/* ---------- shared parts ---------- */
+function catTags(it){ return '<span class="catline"><span class="tag f">' + esc(FIELDS[it.f]) + '</span><span class="tag">' + esc(CATS[it.c][0]) + '</span></span>'; }
+function refHtml(it){
+  if(!it.ref) return '';
+  var parts = it.ref.split(/[・、]/).map(function(r){
+    r = r.trim(); var t = byWord[r];
+    return t ? '<a data-act="go" data-id="' + t.id + '">' + esc(r) + '</a>' : esc(r);
+  });
+  return '<p class="ref">同じ意味・関連：' + parts.join('、') + '</p>';
+}
+function factRows(it, withWord){
+  var h = '';
+  if(withWord) h += '<div><dt>ことば</dt><dd><span class="w" lang="ja" style="font-family:var(--f-kanji);font-weight:600;font-size:1.5rem">' + esc(it.w) + '</span></dd></div>';
+  h += '<div><dt>読み方</dt><dd class="yomi" lang="ja">' + esc(yomi(it)) + '</dd></div>';
+  h += '<div><dt>シンハラ語</dt><dd class="si" lang="si">' + esc(it.si) + '</dd></div>';
+  h += '<div><dt>分野</dt><dd>' + catTags(it) + '</dd></div>';
+  if(it.ref) h += '<div><dt>関連</dt><dd>' + refHtml(it) + '</dd></div>';
+  return h;
+}
+function catOptions(){
+  var h = '<option value="all"' + (P.set.cat === 'all' ? ' selected' : '') + '>すべての小分類</option>';
+  CATS.forEach(function(c, i){
+    if(P.set.field !== 'all' && String(c[1]) !== P.set.field) return;
+    var n = items.filter(function(it){ return it.c === i; }).length;
+    h += '<option value="' + i + '"' + (P.set.cat === String(i) ? ' selected' : '') + '>' + esc(c[0]) + '（' + n + '）</option>';
+  });
+  return h;
+}
+function filterBar(showOrder){
+  var h = '<div class="filters"><div class="chips" role="group" aria-label="分野で絞り込み">';
+  h += '<button type="button" class="chip" data-act="field" data-v="all" aria-pressed="' + (P.set.field === 'all') + '">全部</button>';
+  FIELDS.forEach(function(f, i){
+    h += '<button type="button" class="chip" data-act="field" data-v="' + i + '" aria-pressed="' + (P.set.field === String(i)) + '">' + esc(f) + '</button>';
+  });
+  h += '</div><div class="selrow"><div class="sel"><label for="cat">小分類</label><select id="cat" data-act="cat">' + catOptions() + '</select></div>';
+  h += '<div class="sel"><label for="scope">範囲</label><select id="scope" data-act="scope">';
+  SCOPELIST.forEach(function(s){ h += '<option value="' + s[0] + '"' + (P.set.scope === s[0] ? ' selected' : '') + '>' + s[1] + '</option>'; });
+  h += '</select></div>';
+  if(showOrder){
+    h += '<div class="sel"><label for="order">順番</label><select id="order" data-act="order">' +
+      '<option value="seq"' + (P.set.order === 'seq' ? ' selected' : '') + '>番号順</option>' +
+      '<option value="rand"' + (P.set.order === 'rand' ? ' selected' : '') + '>ランダム</option></select></div>' +
+      '<div class="sel"><label for="face">表</label><select id="face" data-act="face">' +
+      '<option value="ja"' + (P.set.face === 'ja' ? ' selected' : '') + '>日本語</option>' +
+      '<option value="si"' + (P.set.face === 'si' ? ' selected' : '') + '>シンハラ語</option></select></div>';
+  }
+  h += '<span class="matchn">' + items.filter(matches).length + '語</span></div></div>';
+  return h;
+}
+
+/* ---------- study ---------- */
+function viewStudy(){
+  var h = filterBar(true);
+  if(!S.deck.length){
+    return h + '<section class="card empty"><p>この条件に合う言葉はありません。</p><button type="button" class="btn" data-act="clear-filter">条件をもどす</button></section>';
+  }
+  if(S.idx >= S.deck.length){
+    var c = counts(S.deck.map(function(id){ return byId[id]; }).filter(Boolean));
+    return h + '<section class="card done"><h2 class="h2">ここまでです</h2><p>' + S.deck.length + '語を見ました。覚えた ' + c.k + '語、まだ ' + c.a + '語。</p>' +
+      '<div class="row"><button type="button" class="btn primary" data-act="restart">最初からもう一度</button><button type="button" class="btn" data-act="review">未習・まだだけ復習</button></div></section>';
+  }
+  var it = byId[S.deck[S.idx]];
+  var st = stat(it.id), open = S.revealed, siFace = P.set.face === 'si';
+  var badge = st === 'k' ? '<span class="badge ok">覚えた</span>' : st === 'a' ? '<span class="badge warn">まだ</span>' : '<span class="badge">未学習</span>';
+  var front;
+  if(siFace){
+    front = '<span class="si-big" lang="si">' + esc(it.si) + '</span>' +
+      (open ? '<span class="term' + (it.w.length > 9 ? ' long' : '') + '" lang="ja">' + esc(it.w) + '</span>' : '<span class="tap">タップして日本語を見る</span>');
+  }else{
+    front = '<span class="term' + (it.w.length > 9 ? ' long' : '') + '" lang="ja">' + esc(it.w) + '</span>' +
+      (open ? '' : '<span class="tap">タップして読み方と意味を見る</span>');
+  }
+  h += '<section class="card"><div class="card-top"><span>' + (S.idx + 1) + ' / ' + S.deck.length + '　No.' + it.no + '</span>' + badge + '</div>' +
+    '<button type="button" class="front" id="flip" data-act="flip" aria-expanded="' + open + '">' + front + '</button>';
+  if(open){
+    h += '<div class="toprow">' + catTags(it) + sayBtn(it) + '</div>' +
+      '<dl class="facts">' +
+      '<div><dt>読み方</dt><dd class="yomi" lang="ja">' + esc(yomi(it)) + '</dd></div>' +
+      '<div><dt>シンハラ語</dt><dd class="si" lang="si">' + esc(it.si) + '</dd></div>' +
+      (it.ref ? '<div><dt>関連</dt><dd>' + refHtml(it) + '</dd></div>' : '') +
+      '</dl>';
+  }
+  h += '</section>' +
+    '<div class="pager"><button type="button" class="btn ghost" data-act="prev"' + (S.idx === 0 ? ' disabled' : '') + '>← 前へ</button>' +
+    '<button type="button" class="btn ghost" data-act="next">次へ →</button></div>' +
+    '<div class="actions"><button type="button" class="btn again" data-act="again">まだ</button><button type="button" class="btn known" data-act="known">覚えた</button></div>';
+  return h;
+}
+function mark(st){
+  var id = S.deck[S.idx]; if(!id) return;
+  P.status[id] = st; save();
+  setIdx(S.idx + 1);
+  render(S.idx < S.deck.length ? '#flip' : null);
+  window.scrollTo(0, 0);
+}
+
+/* ---------- quiz ---------- */
+var QMODES = [['meaning','意味（シンハラ語）'],['word','日本語を選ぶ'],['reading','読み方']];
+function related(a, b){
+  if(a.si === b.si) return true;
+  if(a.ref && a.ref.indexOf(b.w) >= 0) return true;
+  if(b.ref && b.ref.indexOf(a.w) >= 0) return true;
+  return false;
+}
+function textOf(c, mode){ return mode === 'reading' ? yomi(c) : mode === 'meaning' ? c.si : c.w; }
+function makeQ(it, mode){
+  var correct = textOf(it, mode);
+  var cands = items.filter(function(c){
+    if(c.id === it.id || related(it, c)) return false;
+    if(mode === 'reading' && !hasKanji(c.w)) return false;
+    return textOf(c, mode) !== correct;
+  });
+  shuffle(cands);
+  var L = correct.length;
+  cands.sort(function(x, y){
+    var sx = (x.c === it.c ? 0 : x.f === it.f ? 4 : 8) + Math.min(Math.abs(textOf(x, mode).length - L), 8);
+    var sy = (y.c === it.c ? 0 : y.f === it.f ? 4 : 8) + Math.min(Math.abs(textOf(y, mode).length - L), 8);
+    return sx - sy;
+  });
+  var top = shuffle(cands.slice(0, 14)), seen = {}, ch = [];
+  seen[correct] = true;
+  top.forEach(function(c){ var t = textOf(c, mode); if(ch.length < 4 && !seen[t]){ seen[t] = true; ch.push({t:t, c:false}); } });
+  if(ch.length < 4) return null;
+  ch.push({t:correct, c:true});
+  return {id:it.id, choices:shuffle(ch)};
+}
+function quizPool(){
+  var mode = P.set.qmode;
+  return items.filter(matches).filter(function(it){ return mode === 'reading' ? hasKanji(it.w) : true; });
+}
+function buildQuiz(){
+  var mode = P.set.qmode;
+  var qs = shuffle(quizPool()).slice(0, QN).map(function(it){ return makeQ(it, mode); }).filter(Boolean);
+  S.quiz = {mode:mode, qs:qs, i:0, pick:null, score:0, wrong:[], done:false};
+}
+function viewQuiz(){ var q = S.quiz; if(!q) return quizStart(); if(q.done) return quizResult(); return quizQuestion(); }
+function quizStart(){
+  var mode = P.set.qmode, n = quizPool().length;
+  var lead = {meaning:'日本語の言葉を見て、意味をシンハラ語の5つの中から選びます。', word:'シンハラ語の意味を見て、正しい日本語の言葉を5つの中から選びます。', reading:'漢字の言葉を見て、読み方を5つの中から選びます。'}[mode];
+  var h = filterBar(false) + '<section class="card"><h2 class="h2">5択クイズ</h2><div class="seg" role="group" aria-label="問題のしゅるい">';
+  QMODES.forEach(function(m){ h += '<button type="button" class="chip" data-act="qmode" data-v="' + m[0] + '" aria-pressed="' + (mode === m[0]) + '">' + m[1] + '</button>'; });
+  h += '</div><p class="lead">' + lead + '答えたあとに、読み方と意味が出ます。1回' + QN + '問です。</p>';
+  if(n === 0) h += '<p class="msg warn">この条件では出題できる言葉がありません。範囲や分野を変えてください。</p>';
+  h += '<button type="button" class="btn primary" data-act="qstart"' + (n === 0 ? ' disabled' : '') + '>クイズを始める（条件に合う ' + n + ' 語）</button></section>';
+  return h;
+}
+function quizQuestion(){
+  var q = S.quiz, cur = q.qs[q.i], it = byId[cur.id], answered = q.pick !== null;
+  var ok = answered && cur.choices[q.pick].c, correctText = '';
+  cur.choices.forEach(function(c){ if(c.c) correctText = c.t; });
+  var prompt = {meaning:'この言葉の意味は？（シンハラ語）', word:'この意味の日本語は？', reading:'この言葉の読み方は？'}[q.mode];
+  var h = '<div class="qhead"><span>' + (q.i + 1) + ' / ' + q.qs.length + '</span>' +
+    '<div class="thin" role="presentation"><i style="width:' + Math.round(q.i / q.qs.length * 100) + '%;background:var(--accent)"></i></div>' +
+    '<span>正解 ' + q.score + '</span></div><section class="card"><p class="prompt">' + prompt + '</p>';
+  if(q.mode === 'word') h += '<div class="qsi" lang="si">' + esc(it.si) + '</div>';
+  else h += '<div class="qword" lang="ja">' + esc(it.w) + (q.mode === 'meaning' && answered ? '' : '') + '</div>';
+  h += '<ul class="choices">';
+  var tcls = q.mode === 'meaning' ? ' si" lang="si"' : q.mode === 'word' ? ' jp" lang="ja"' : '" lang="ja"';
+  cur.choices.forEach(function(c, i){
+    var cls = 'choice', mk = '';
+    if(answered){
+      if(c.c){ cls += ' is-correct'; mk = '<span class="mark">✓ 正解</span>'; }
+      else if(i === q.pick){ cls += ' is-wrong'; mk = '<span class="mark">✕</span>'; }
+    }
+    h += '<li><button type="button" class="' + cls + '" data-act="qchoice" data-i="' + i + '"' + (answered ? ' disabled' : '') + '>' +
+      '<span class="n">' + (i + 1) + '</span><span class="t' + tcls + '>' + esc(c.t) + '</span>' + mk + '</button></li>';
+  });
+  h += '</ul></section>';
+  if(answered){
+    h += '<section class="card fb ' + (ok ? 'ok' : 'bad') + '"><div class="toprow"><h3>' + (ok ? '正解です' : 'ちがいます') + '</h3>' + sayBtn(it) + '</div>' +
+      (ok ? '' : '<p>正しい答え：<b' + (q.mode === 'meaning' ? ' lang="si" style="font-family:var(--f-si)"' : '') + '>' + esc(correctText) + '</b></p>') +
+      '<dl class="facts">' + factRows(it, true) + '</dl></section>' +
+      '<div class="actions one"><button type="button" class="btn primary" id="qnext" data-act="qnext">' + (q.i + 1 >= q.qs.length ? '結果を見る' : '次へ') + '</button></div>';
+  }
+  return h;
+}
+function answer(i){
+  var q = S.quiz; if(!q || q.done || q.pick !== null) return;
+  var cur = q.qs[q.i]; if(!cur.choices[i]) return;
+  q.pick = i;
+  var ok = cur.choices[i].c;
+  P.stats.n++;
+  if(ok){ P.stats.c++; q.score++; delete P.miss[cur.id]; }
+  else{ P.miss[cur.id] = 1; q.wrong.push(cur.id); }
+  S.dirty = true; save();
+  render('#qnext');
+}
+function quizResult(){
+  var q = S.quiz, total = q.qs.length;
+  var h = '<section class="card"><h2 class="h2">結果</h2><p class="score">' + q.score + '<small> / ' + total + '</small></p>' +
+    '<p class="lead" style="text-align:center">' + (q.score === total ? 'ぜんぶ正解です。すばらしい！' : q.score >= total * 0.7 ? 'よくできました。' : 'まちがえた言葉をもう一度見てみましょう。') + '</p>';
+  if(q.wrong.length){
+    h += '<h3 class="h2">まちがえた言葉</h3><ul class="wl">';
+    q.wrong.forEach(function(id){ var it = byId[id]; if(!it) return;
+      h += '<li><span class="w" lang="ja">' + esc(it.w) + '</span><span class="y" style="color:var(--accent)">' + esc(yomi(it)) + '</span><span class="si" lang="si">' + esc(it.si) + '</span></li>'; });
+    h += '</ul>';
+  }
+  h += '<div class="row"><button type="button" class="btn primary" data-act="qstart">もう一度</button>' +
+    (Object.keys(P.miss).length ? '<button type="button" class="btn" data-act="qmiss">間違えた語だけ出題</button>' : '') +
+    '<button type="button" class="btn ghost" data-act="qback">条件を変える</button></div></section>';
+  return h;
+}
+
+/* ---------- list / search ---------- */
+function norm(s){ return String(s).toLowerCase().replace(/[ァ-ン]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0x60); }).replace(/\s/g, ''); }
+function viewList(){
+  var q = S.q.trim(), nq = norm(q);
+  var list = items.filter(function(it){
+    if(!q) return inRange(it);
+    return norm(it.w).indexOf(nq) >= 0 || norm(yomi(it)).indexOf(nq) >= 0 || it.si.indexOf(q) >= 0;
+  });
+  var h = '<section class="card"><h2 class="h2">言葉をさがす</h2>' +
+    '<input id="q" class="search" type="search" placeholder="日本語・よみかた・シンハラ語で検索" value="' + esc(S.q) + '" autocomplete="off">' +
+    '<p class="note">' + (q ? '「' + esc(q) + '」' + list.length + '語' : '学習タブで選んだ分野の言葉 ' + list.length + '語') + '　タップすると学習カードを開きます。</p></section>';
+  if(!list.length) return h + '<section class="card empty"><p>見つかりませんでした。</p></section>';
+  h += '<ul class="list">';
+  list.slice(0, S.listN).forEach(function(it){
+    var s = stat(it.id);
+    h += '<li><button type="button" data-act="go" data-id="' + it.id + '"><span class="w" lang="ja">' + esc(it.w) + ' <span class="y">' + esc(it.r && it.r !== it.w ? it.r : '') + '</span></span>' +
+      '<span class="st ' + s + '">' + (s === 'k' ? '✓ 覚えた' : s === 'a' ? 'まだ' : '') + '</span>' +
+      '<span class="s" lang="si">' + esc(it.si) + '</span></button></li>';
+  });
+  h += '</ul>';
+  if(list.length > S.listN) h += '<button type="button" class="btn more" data-act="more">もっと見る（あと ' + (list.length - S.listN) + '語）</button>';
+  return h;
+}
+
+/* ---------- progress ---------- */
+function bar(cc, label){
+  return '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + cc.n + '" aria-valuenow="' + cc.k + '" aria-label="' + esc(label) + '">' +
+    '<i class="k" style="width:' + (cc.n ? cc.k / cc.n * 100 : 0) + '%"></i><i class="a" style="width:' + (cc.n ? cc.a / cc.n * 100 : 0) + '%"></i></div>';
+}
+function viewProgress(){
+  var c = counts(items), rest = c.n - c.k - c.a, pct = c.n ? Math.round(c.k / c.n * 100) : 0;
+  var h = '<section class="card"><h2 class="h2">覚えた数</h2>' +
+    '<div class="big"><b>' + c.k + '</b><span>/ ' + c.n + '語（' + pct + '%）</span></div>' + bar(c, '覚えた言葉の数') +
+    '<div class="legend"><span><span class="dot k"></span>覚えた <b>' + c.k + '</b></span><span><span class="dot a"></span>まだ <b>' + c.a + '</b></span><span><span class="dot"></span>未学習 <b>' + rest + '</b></span></div>' +
+    '<p class="note">' + (storeOk ? 'この記録は、このブラウザに保存されています。' : 'ブラウザに保存できないため、このページを閉じると記録が消えます。') + '</p></section>';
+  var missN = Object.keys(P.miss).length, rate = P.stats.n ? Math.round(P.stats.c / P.stats.n * 100) : 0;
+  h += '<section class="card"><h2 class="h2">クイズの記録</h2>' +
+    '<p>' + (P.stats.n ? P.stats.n + '問に答えて、' + P.stats.c + '問正解（' + rate + '%）。' : 'まだクイズに答えていません。') + '　間違えた語：' + missN + '語</p>' +
+    (missN ? '<div class="row"><button type="button" class="btn" data-act="qmiss">間違えた語をクイズする</button></div>' : '') + '</section>';
+  h += '<section class="card"><h2 class="h2">分野ごとの進み</h2><p class="lead">小分類をタップすると、その言葉の学習を始めます。</p>';
+  FIELDS.forEach(function(f, fi){
+    var fl = items.filter(function(it){ return it.f === fi; }), fc = counts(fl);
+    h += '<p class="fieldh">' + esc(f) + '　<span class="note">' + fc.k + ' / ' + fc.n + '</span></p>';
+    CATS.forEach(function(cat, ci){
+      if(cat[1] !== fi) return;
+      var cc = counts(items.filter(function(it){ return it.c === ci; }));
+      h += '<div class="prow"><button type="button" data-act="gocat" data-v="' + ci + '"><div class="l"><span>' + esc(cat[0]) + '</span><span>' + cc.k + ' / ' + cc.n + '</span></div>' + bar(cc, cat[0] + 'の覚えた数') + '</button></div>';
+    });
+  });
+  h += '</section><section class="card"><h2 class="h2">記録のリセット</h2>';
+  if(S.confirm === 'reset'){
+    h += '<div class="msg warn"><p>覚えた・まだ・クイズの記録をすべて消します。元に戻せません。</p><div class="row" style="margin-top:10px"><button type="button" class="btn danger" data-act="reset-yes">リセットする</button><button type="button" class="btn" data-act="cancel">やめる</button></div></div>';
+  }else{
+    h += '<div class="row"><button type="button" class="btn danger" data-act="reset">進捗をリセット</button></div>';
+  }
+  h += '</section><section class="card"><h2 class="h2">この用語帳について</h2><p class="disc">言葉は厚生労働省「外国人のための介護福祉専門用語集」（日本介護福祉士会）の1,197語です。シンハラ語訳はこのアプリのために作ったもので、公式の訳ではありません。わかりにくい訳があれば、職員どうしで確かめてください。</p></section>';
+  return h;
+}
+
+/* ---------- render ---------- */
+function updateChrome(){
+  var c = counts(items);
+  $('#hk').textContent = c.k; $('#ht').textContent = items.length;
+  $('#hbar').style.width = (c.n ? c.k / c.n * 100 : 0) + '%';
+  $('#sub').textContent = '藤美苑　介護福祉士試験の専門用語 ' + items.length + '語（日本語・සිංහල）';
+  Array.prototype.forEach.call(document.querySelectorAll('.nav button'), function(b){
+    if(b.dataset.v === S.view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
+}
+function render(focusSel){
+  var fn = {study:viewStudy, quiz:viewQuiz, list:viewList, progress:viewProgress}[S.view];
+  $('#view').innerHTML = fn();
+  updateChrome();
+  if(focusSel){ var el = $(focusSel); if(el) el.focus({preventScroll:true}); }
+}
+function afterFilter(){ save(); S.quiz = null; rebuildDeck(); render(); }
+function openCard(id){
+  P.set.field = 'all'; P.set.cat = 'all'; P.set.scope = 'all'; P.set.order = 'seq'; save();
+  S.view = 'study'; S.quiz = null; rebuildDeck(id); S.revealed = true; render('#flip'); window.scrollTo(0, 0);
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', function(e){
+  var b = e.target.closest ? e.target.closest('[data-act]') : null;
+  if(!b || b.tagName === 'SELECT') return;
+  var act = b.dataset.act, v = b.dataset.v;
+  switch(act){
+    case 'tab':
+      S.view = v; S.confirm = null; S.listN = 60;
+      if(v === 'study' && S.dirty) rebuildDeck();
+      render(); window.scrollTo(0, 0); break;
+    case 'field': P.set.field = v; P.set.cat = 'all'; afterFilter(); break;
+    case 'clear-filter': P.set.field = 'all'; P.set.cat = 'all'; P.set.scope = 'all'; afterFilter(); break;
+    case 'flip': S.revealed = !S.revealed; render('#flip'); break;
+    case 'say': var it0 = byId[b.dataset.id]; if(it0) speak(yomi(it0)); break;
+    case 'known': mark('k'); break;
+    case 'again': mark('a'); break;
+    case 'prev': if(S.idx > 0){ setIdx(S.idx - 1); render('#flip'); window.scrollTo(0, 0); } break;
+    case 'next': if(S.idx < S.deck.length){ setIdx(S.idx + 1); render(S.idx < S.deck.length ? '#flip' : null); window.scrollTo(0, 0); } break;
+    case 'restart': rebuildDeck(); S.idx = 0; render('#flip'); window.scrollTo(0, 0); break;
+    case 'review': P.set.scope = 'todo'; afterFilter(); window.scrollTo(0, 0); break;
+    case 'qmode': P.set.qmode = v; save(); S.quiz = null; render(); break;
+    case 'qstart': buildQuiz(); render(); window.scrollTo(0, 0); break;
+    case 'qchoice': answer(parseInt(b.dataset.i, 10)); break;
+    case 'qnext':
+      S.quiz.i++; S.quiz.pick = null;
+      if(S.quiz.i >= S.quiz.qs.length) S.quiz.done = true;
+      render(); window.scrollTo(0, 0); break;
+    case 'qmiss':
+      P.set.scope = 'miss'; P.set.field = 'all'; P.set.cat = 'all'; save();
+      S.view = 'quiz'; buildQuiz(); render(); window.scrollTo(0, 0); break;
+    case 'qback': S.quiz = null; render(); break;
+    case 'more': S.listN += 120; render(); break;
+    case 'go': openCard(b.dataset.id); break;
+    case 'gocat':
+      P.set.cat = v; P.set.field = String(CATS[+v][1]); P.set.scope = 'all'; P.set.order = 'seq'; P.set.last = ''; save();
+      S.view = 'study'; S.quiz = null; rebuildDeck(); render('#flip'); window.scrollTo(0, 0); break;
+    case 'reset': S.confirm = 'reset'; render(); break;
+    case 'reset-yes':
+      P.status = {}; P.miss = {}; P.stats = {n:0, c:0}; P.set.last = ''; S.confirm = null; S.quiz = null; save(); rebuildDeck(); render(); toast('進捗をリセットしました。'); break;
+    case 'cancel': S.confirm = null; render(); break;
+  }
+});
+document.addEventListener('change', function(e){
+  var t = e.target; if(!t || !t.dataset) return;
+  var a = t.dataset.act;
+  if(a === 'scope' || a === 'order' || a === 'cat'){ P.set[a] = t.value; afterFilter(); var el = $('#' + a); if(el) el.focus({preventScroll:true}); }
+  else if(a === 'face'){ P.set.face = t.value; save(); S.revealed = false; render(); var f = $('#face'); if(f) f.focus({preventScroll:true}); }
+});
+var qt;
+document.addEventListener('input', function(e){
+  if(e.target && e.target.id === 'q'){
+    S.q = e.target.value; S.listN = 60; clearTimeout(qt);
+    qt = setTimeout(function(){ var pos = e.target.selectionStart; render(); var el = $('#q'); if(el){ el.focus(); try{ el.setSelectionRange(pos, pos); }catch(err){} } }, 250);
+  }
+});
+document.addEventListener('keydown', function(e){
+  var t = e.target;
+  if(t && /^(TEXTAREA|INPUT|SELECT)$/.test(t.tagName)) return;
+  if(e.altKey || e.ctrlKey || e.metaKey) return;
+  if(S.view === 'study'){
+    if(e.key === 'ArrowRight' && S.idx < S.deck.length){ setIdx(S.idx + 1); render(S.idx < S.deck.length ? '#flip' : null); }
+    else if(e.key === 'ArrowLeft' && S.idx > 0){ setIdx(S.idx - 1); render('#flip'); }
+  }else if(S.view === 'quiz' && S.quiz && !S.quiz.done && S.quiz.pick === null && /^[1-5]$/.test(e.key)){
+    answer(parseInt(e.key, 10) - 1);
+  }
+});
+
+/* ---------- start ---------- */
+rebuildDeck();
+render();
+})();
+</script>
+</body>
+</html>
