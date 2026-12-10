@@ -787,8 +787,9 @@ function txHome(){
     '<p class="lead">要点まとめの章ごとに、本番と同じ「最も適切なものを1つ選びなさい」の5択で、理解できているか確かめます。答えるたびに、日本語とシンハラ語の解説が出ます。</p>' +
     '<p class="note"><a href="youten.html" target="_blank" rel="noopener">要点まとめを開く</a>　読んだ章のテストをしましょう。</p>' +
     '<div class="seg2"><span class="lab">ふりがな</span>' +
-    '<button type="button" class="chip" data-act="furi" data-v="1" aria-pressed="' + (P.set.furi === '1') + '">あり</button>' +
-    '<button type="button" class="chip" data-act="furi" data-v="0" aria-pressed="' + (P.set.furi !== '1') + '">なし（本番と同じ）</button></div>' +
+    '<button type="button" class="chip" data-act="furi" data-v="1" aria-pressed="' + (P.set.furi === '1') + '">あり（本番と同じ）</button>' +
+    '<button type="button" class="chip" data-act="furi" data-v="0" aria-pressed="' + (P.set.furi !== '1') + '">なし</button></div>' +
+    '<p class="note">本番では、申し込みのときに希望した外国籍の人に、すべての漢字にふりがなが付いた問題が配られ、試験時間も1.5倍になります。</p>' +
     '<div class="row">' + (wn ? '<button type="button" class="btn" data-act="tx-wrong">まちがえた問題（' + wn + '問）</button>' : '') +
     '<button type="button" class="btn ghost" data-act="tx-all">全125問を通して解く</button></div></section>';
   ['A', 'B', 'C'].forEach(function(p){
