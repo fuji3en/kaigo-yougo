@@ -191,6 +191,11 @@ textarea{width:100%;min-height:170px;padding:12px;border:1.5px solid var(--line)
 .cell.k::after{content:"\2713";color:var(--ok)}
 .cell.a::after{content:"\2026";color:var(--warn)}
 .note{font-size:.8125rem;color:var(--muted)}
+.sendbox{display:grid;gap:8px;padding:14px;border-radius:14px;border:2px solid var(--accent);background:var(--accent-soft)}
+.sendbox .si{font-family:var(--f-si);font-weight:400;color:var(--muted)}
+.sn-l{font-size:.875rem;font-weight:700}
+.sn-in{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.sendbox pre{margin:0;white-space:pre-wrap;font-size:.8125rem;line-height:1.5;max-height:240px;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px}
 
 /* nav + toast */
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);
@@ -801,7 +806,7 @@ function wrongQs(){ var r = []; MQ.qs.forEach(function(q, i){ if(P.tx.wrong[i]) 
 function startTest(mode, ch){
   var list = mode === 'chap' ? chapQs(ch) : mode === 'wrong' ? wrongQs() : MQ.qs.map(function(q, i){ return i; });
   if(!list.length) return;
-  S.tx = {mode:mode, ch:ch || '', list:list, i:0, pick:null, score:0, wrong:[], done:false, t0:Date.now()};
+  S.tx = {mode:mode, ch:ch || '', list:list, i:0, pick:null, score:0, wrong:[], done:false, t0:Date.now(), st:Date.now(), rec:[], sent:false};
 }
 function txLabel(){ var x = S.tx; return x.mode === 'chap' ? x.ch + '　' + chapName(x.ch) : x.mode === 'wrong' ? 'まちがえた問題' : '全125問（通し）'; }
 function furiCls(){ return P.set.furi === '1' ? '' : ' nofuri'; }
@@ -823,7 +828,7 @@ function txHome(){
     '<p class="note">本番では、申し込みのときに希望した外国籍の人に、すべての漢字にふりがなが付いた問題が配られ、試験時間も1.5倍になります。</p>' +
     '<div class="row">' + (wn ? '<button type="button" class="btn" data-act="tx-wrong">まちがえた問題（' + wn + '問）</button>' : '') +
     '<button type="button" class="btn ghost" data-act="tx-all">全125問を通して解く</button></div></section>' +
-    '<section class="card"><h2 class="h2">ふりかえり</h2><p class="lead">これまでの<ruby>記録<rt>きろく</rt></ruby>から、<ruby>苦手<rt>にがて</rt></ruby>な<ruby>章<rt>しょう</rt></ruby>や、くりかえしまちがえる<ruby>問題<rt>もんだい</rt></ruby>を<ruby>見<rt>み</rt></ruby>られます。<ruby>記録<rt>きろく</rt></ruby>は このスマホの<ruby>中<rt>なか</rt></ruby>だけに<ruby>保存<rt>ほぞん</rt></ruby>され、ほかの<ruby>人<rt>ひと</rt></ruby>には<ruby>送<rt>おく</rt></ruby>られません。</p>' +
+    '<section class="card"><h2 class="h2">ふりかえり</h2><p class="lead">これまでの<ruby>記録<rt>きろく</rt></ruby>から、<ruby>苦手<rt>にがて</rt></ruby>な<ruby>章<rt>しょう</rt></ruby>や、くりかえしまちがえる<ruby>問題<rt>もんだい</rt></ruby>を<ruby>見<rt>み</rt></ruby>られます。<ruby>記録<rt>きろく</rt></ruby>は このスマホの<ruby>中<rt>なか</rt></ruby>だけに<ruby>保存<rt>ほぞん</rt></ruby>されます。テストの<ruby>結果<rt>けっか</rt></ruby>画面で「<ruby>佐藤<rt>さとう</rt></ruby>さんに<ruby>送<rt>おく</rt></ruby>る」を<ruby>押<rt>お</rt></ruby>したときだけ、そのテストの<ruby>結果<rt>けっか</rt></ruby>が<ruby>佐藤<rt>さとう</rt></ruby>さんに<ruby>届<rt>とど</rt></ruby>きます。</p>' +
     '<div class="row"><button type="button" class="btn primary" data-act="tx-review"' + (P.tx.log.length ? '' : ' disabled') + '>ふりかえりを<ruby>見<rt>み</rt></ruby>る（' + P.tx.log.length + '<ruby>問<rt>もん</rt></ruby>の<ruby>記録<rt>きろく</rt></ruby>）</button></div></section>';
   ['A', 'B', 'C'].forEach(function(p){
     h += '<h2 class="h2 freeh">' + PARTNAME[p] + '</h2><ul class="chlist">';
@@ -866,7 +871,9 @@ function txAnswer(i){
   var x = S.tx; if(!x || x.done || x.pick !== null) return;
   var qi = x.list[x.i], q = MQ.qs[qi]; if(i < 0 || i > 4) return;
   x.pick = i;
-  P.tx.log.push({q:qi, p:i, ok:i === q[4] ? 1 : 0, t:Math.min(600, Math.round((Date.now() - (x.t0 || Date.now())) / 1000)), d:today()});
+  var sec = Math.min(600, Math.round((Date.now() - (x.t0 || Date.now())) / 1000));
+  P.tx.log.push({q:qi, p:i, ok:i === q[4] ? 1 : 0, t:sec, d:today()});
+  if(x.rec) x.rec.push({q:qi, p:i, ok:i === q[4] ? 1 : 0, t:sec});
   if(P.tx.log.length > 3000) P.tx.log = P.tx.log.slice(-3000);
   if(i === q[4]){ x.score++; delete P.tx.wrong[qi]; }
   else{ x.wrong.push(qi); P.tx.wrong[qi] = 1; }
@@ -888,7 +895,7 @@ function txResult(){
     '<p class="lead" style="text-align:center">' + (pct >= 80 ? 'よくできました。この章はよく理解できています。' : pct >= 60 ? '合格ラインの目安（60%）に届いています。まちがえた問題を見直しましょう。' : 'もう一度、要点まとめのこの章を読んでから挑戦しましょう。') + '</p>' +
     '<div class="row"><button type="button" class="btn primary" data-act="tx-again">もう一度</button>' +
     (x.wrong.length ? '<button type="button" class="btn" data-act="tx-wrong">まちがえた問題だけ</button>' : '') +
-    '<button type="button" class="btn ghost" data-act="tx-home">章を選ぶ</button></div></section>';
+    '<button type="button" class="btn ghost" data-act="tx-home">章を選ぶ</button></div></section>' + sendBox();
   if(x.wrong.length){
     h += '<section class="card' + furiCls() + '"><h3 class="h2">まちがえた問題</h3><ol class="wrongs">';
     x.wrong.forEach(function(qi){
@@ -985,6 +992,53 @@ function txProgress(){
   return h + '</ul></section>';
 }
 
+/* ---------- 佐藤さんに送る ---------- */
+var SEND_URL = 'https://script.google.com/macros/s/AKfycbwrmYRx0wSLoqKBiU2U1M0Fl7AgpVE667vn-BnejQwNWUILJRqI1i0BBW0AwjBMP2bs/exec';
+var SEND_APP = '介護福祉士 専門用語帳';
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+function fmtDT(ms){ var d = new Date(ms); return d.getFullYear() + '/' + pad2(d.getMonth() + 1) + '/' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+function plain(html){ return String(html).replace(/<rt>[\s\S]*?<\/rt>/g, '').replace(/<rp>[\s\S]*?<\/rp>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(); }
+function txSendText(){
+  var x = S.tx; if(!x) return '';
+  var n = x.list.length, rec = x.rec || [], now = Date.now(), min = Math.max(1, Math.round((now - (x.st || now)) / 60000));
+  var t = '【介護福祉士 専門用語帳 確認テスト】' + fmtDT(x.st || now) + '〜' + (fmtDT(now).slice(0, 10) === fmtDT(x.st || now).slice(0, 10) ? fmtDT(now).slice(11) : fmtDT(now)) + '\n';
+  t += 'テスト：' + txLabel() + '\n';
+  t += '結果：' + x.score + ' / ' + n + '（' + Math.round(x.score / n * 100) + '%）　かかった時間：約' + min + '分　ふりがな：' + (P.set.furi === '1' ? 'あり' : 'なし') + '\n';
+  t += '今もまちがえたままの問題（これまで全体）：' + wrongQs().length + '問\n';
+  var ch = {}, order = [];
+  rec.forEach(function(e){ var c = MQ.qs[e.q][0]; if(!ch[c]){ ch[c] = {n:0, ok:0}; order.push(c); } ch[c].n++; if(e.ok) ch[c].ok++; });
+  t += '■ 章ごと（正解/問題数）\n';
+  order.forEach(function(c){ t += c + ' ' + chapName(c) + '：' + ch[c].ok + '/' + ch[c].n + '\n'; });
+  t += '■ 1問ずつ\n章|問題No|正誤|選んだ答え|正しい答え|秒|問題（はじめの部分）\n';
+  rec.forEach(function(e){
+    var q = MQ.qs[e.q], qt = plain(q[2]);
+    t += [q[0], e.q + 1, e.ok ? '○' : '×', e.p + 1, q[4] + 1, e.t, qt.length > 36 ? qt.slice(0, 36) + '…' : qt].join('|') + '\n';
+  });
+  return t;
+}
+function sendBox(){
+  var x = S.tx; if(!x || !x.rec || !x.rec.length) return '';
+  return '<section class="sendbox"><b><ruby>佐藤<rt>さとう</rt></ruby>さんに<ruby>送<rt>おく</rt></ruby>る <span class="si" lang="si">/ සතෝ මහතාට යවන්න</span></b>' +
+    '<label class="sn-l" for="sendname"><ruby>名前<rt>なまえ</rt></ruby> <span class="si" lang="si">/ නම</span></label>' +
+    '<input id="sendname" class="sn-in" type="text" maxlength="40" autocomplete="name" value="' + esc(P.set.name || '') + '" placeholder="例：ワランガ">' +
+    '<button type="button" class="btn primary" id="sendbtn" data-act="sendres"' + (x.sent ? ' disabled>送りました ✓ / යැව්වා ✓' : '><ruby>送<rt>おく</rt></ruby>る ・ <span lang="si">යවන්න</span>') + '</button>' +
+    '<p class="note"><ruby>名前<rt>なまえ</rt></ruby>と、このテストの<ruby>結果<rt>けっか</rt></ruby>だけが、<ruby>佐藤<rt>さとう</rt></ruby>さんのメールに<ruby>届<rt>とど</rt></ruby>きます。<ruby>送<rt>おく</rt></ruby>るかどうかは、<ruby>自分<rt>じぶん</rt></ruby>で<ruby>決<rt>き</rt></ruby>めてください。<br><span lang="si">නම සහ මෙම පරීක්ෂණයේ ප්‍රතිඵලය පමණක් සතෝ මහතාගේ ඊමේල් එකට ලැබේ. යවනවාද නැද්ද කියා ඔබම තීරණය කරන්න.</span></p>' +
+    '<details><summary class="note"><ruby>送<rt>おく</rt></ruby>る<ruby>内容<rt>ないよう</rt></ruby>を<ruby>見<rt>み</rt></ruby>る</summary><pre lang="ja">' + esc(txSendText()) + '</pre></details></section>';
+}
+function sendResult(){
+  var x = S.tx, nm = $('#sendname'), btn = $('#sendbtn');
+  if(!x || !nm || !btn || btn.disabled) return;
+  var name = nm.value.trim();
+  if(!name){ toast('名前を書いてください。 / නම ලියන්න.'); nm.focus(); return; }
+  P.set.name = name; save();
+  var text = txSendText();
+  btn.disabled = true; btn.textContent = '送っています… / යවමින්…';
+  fetch(SEND_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body: JSON.stringify({name:name, app:SEND_APP, text:text})})
+  .then(function(){ x.sent = true; btn.textContent = '送りました ✓ / යැව්වා ✓'; toast('送りました。ありがとうございます。 / යැව්වා. ස්තූතියි.'); })
+  .catch(function(){ btn.disabled = false; btn.textContent = 'もう一度送る / නැවත යවන්න'; toast('送れませんでした。インターネットを確かめてください。'); });
+}
+
 /* ---------- render ---------- */
 function updateChrome(){
   var c = counts(items);
@@ -1036,6 +1090,7 @@ document.addEventListener('click', function(e){
     case 'tx-home': S.tx = null; render(); window.scrollTo(0, 0); break;
     case 'tx-review': S.txRev = true; S.tx = null; render(); window.scrollTo(0, 0); break;
     case 'tx-review-close': S.txRev = false; render(); window.scrollTo(0, 0); break;
+    case 'sendres': sendResult(); break;
     case 'tx-backup':
       var bt = txBackupText();
       try{ navigator.clipboard.writeText(bt).then(function(){ toast('コピーしました。メモ帳などに貼り付けて保存してください。'); }, function(){ prompt('この文字をコピーしてください', bt); }); }
