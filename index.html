@@ -306,6 +306,40 @@ mark.neg,.gl.neg{background:var(--bad-soft);color:var(--bad);font-weight:800;bor
 .txq rt,.wrongs rt,.case rt{font-size:.5em;letter-spacing:-.02em;color:var(--muted);font-weight:500}
 .nofuri rt{display:none}
 .nofuri .qtext,.nofuri .case,.nofuri .choice,.nofuri .wrongs{line-height:1.7}
+.rs{display:grid;gap:14px;min-width:0}
+.rvq .rq-h span:last-child{flex:none}
+.fold .btn.primary rt{color:inherit;opacity:.85}
+.rvq{border:1.5px solid var(--line);border-left:5px solid var(--bad);border-radius:12px;padding:10px 12px;display:grid;gap:8px;line-height:1.9;min-width:0}
+.rvq.un{border-left-color:var(--warn)}
+.rvq .rq-h{display:flex;justify-content:space-between;gap:8px;font-size:.8125rem;color:var(--muted);font-weight:700}
+.rvq .rq-t{font-size:1.0313rem;line-height:2.1;overflow-wrap:anywhere}
+.rq-neg{justify-self:start;font-size:.8125rem;font-weight:800;color:var(--bad);background:var(--bad-soft);border-radius:8px;padding:2px 10px}
+.rq-a{display:grid;gap:0;padding:6px 10px;border-radius:10px;line-height:2}
+.rq-a small{font-size:.75rem;font-weight:700;line-height:1.7}
+.rq-a small .si{font-weight:400;font-family:var(--f-si)}
+.rq-a b{font-size:1.0313rem;overflow-wrap:anywhere}
+.rq-a.ng{background:var(--bad-soft)}
+.rq-a.ok{background:var(--ok-soft)}
+.rvq .rq-e p{margin:0}
+.rvq .rq-e .si{color:var(--muted);font-family:var(--f-si);line-height:1.85}
+.rvq details.ex-d>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700;font-size:.9375rem;color:var(--accent)}
+.rvq .rq-e{display:grid;gap:8px}
+.rvq rt,.okl rt,.fold rt{font-size:.5em;color:var(--muted);font-weight:500}
+.rq-h2 .si{font-family:var(--f-si);font-size:.8125rem;font-weight:400;color:var(--muted)}
+.okl{list-style:none;margin:0;padding:0}
+.okl li{padding:8px 0;border-bottom:1px solid var(--line);font-size:.9375rem;line-height:2}
+.okl li:last-child{border-bottom:0}
+.okl b{color:var(--ok)}
+.fold{border:1px solid var(--line);border-radius:14px;padding:4px 14px;background:var(--surface);min-width:0}
+.fold>summary{min-height:48px;padding:8px 0;cursor:pointer;font-size:.9375rem;color:var(--muted);line-height:1.9}
+.fold>summary small{display:block;font-size:.8125rem}
+.fold .si{font-family:var(--f-si)}
+.fold>.in{display:grid;gap:10px;padding:4px 0 14px;min-width:0}
+.fold pre{margin:0;white-space:pre-wrap;font-size:.8125rem;line-height:1.5;max-height:240px;overflow:auto;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px}
+.sn-edit{display:grid;gap:6px}
+.sn-edit[hidden],.sn-done[hidden]{display:none}
+.sn-done{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px}
+.sn-done .btn{min-height:44px;padding:0 10px;font-size:.8125rem}
 .wrongs{margin:0;padding-left:1.4em;display:grid;gap:16px;line-height:2}
 .wrongs .ans{font-weight:700;color:var(--ok);margin:4px 0}
 .wrongs .ex{line-height:1.75;margin:4px 0 8px}
@@ -332,7 +366,7 @@ mark.neg,.gl.neg{background:var(--bad-soft);color:var(--bad);font-weight:800;bor
 <div class="app">
   <header class="top">
     <div>
-      <h1>介護福祉士 専門用語帳</h1><p class="upd-date" style="margin:4px 0 0;font-size:12px;color:#6b7680;font-weight:500;line-height:1.9"><ruby>更新日<rt>こうしんび</rt></ruby>：2026年12月21日</p>
+      <h1>介護福祉士 専門用語帳</h1><p class="upd-date" style="margin:4px 0 0;font-size:12px;color:#6b7680;font-weight:500;line-height:1.9"><ruby>更新日<rt>こうしんび</rt></ruby>：2026年12月24日</p>
       <p class="sub" id="sub"></p>
     </div>
     <div class="mini">覚えた <b id="hk">0</b> / <span id="ht">0</span></div>
@@ -379,7 +413,7 @@ items.forEach(function(it){ byId[it.id] = it; byWord[it.w] = it; });
 function hasKanji(s){ return /[㐀-鿿々]/.test(s); }
 
 /* ---------- storage ---------- */
-var P = {status:{}, miss:{}, stats:{n:0,c:0}, srs:{}, nl:{d:'', n:0}, tx:{best:{}, wrong:{}, hist:[], log:[]}, set:{field:'all', cat:'all', scope:'all', order:'seq', face:'ja', qmode:'meaning', last:'', daily:'10', furi:'1', name:'', honban:'0'}};
+var P = {status:{}, miss:{}, stats:{n:0,c:0}, srs:{}, nl:{d:'', n:0}, tx:{best:{}, wrong:{}, hist:[], log:[], sent:0}, set:{field:'all', cat:'all', scope:'all', order:'seq', face:'ja', qmode:'meaning', last:'', daily:'10', furi:'1', name:'', honban:'0'}};
 var storeOk = true;
 try{
   var raw = localStorage.getItem(KEY);
@@ -387,7 +421,7 @@ try{
     var d = JSON.parse(raw);
     if(d && typeof d === 'object'){
       P.status = d.status || {}; P.miss = d.miss || {}; P.stats = d.stats || {n:0,c:0};
-      if(d.tx && typeof d.tx === 'object'){ P.tx.best = d.tx.best || {}; P.tx.wrong = d.tx.wrong || {}; P.tx.hist = Array.isArray(d.tx.hist) ? d.tx.hist : []; P.tx.log = Array.isArray(d.tx.log) ? d.tx.log : []; }
+      if(d.tx && typeof d.tx === 'object'){ P.tx.best = d.tx.best || {}; P.tx.wrong = d.tx.wrong || {}; P.tx.hist = Array.isArray(d.tx.hist) ? d.tx.hist : []; P.tx.log = Array.isArray(d.tx.log) ? d.tx.log : []; P.tx.sent = +d.tx.sent || 0; }
       P.srs = (d.srs && typeof d.srs === 'object') ? d.srs : {}; P.nl = (d.nl && typeof d.nl === 'object') ? d.nl : {d:'', n:0};
       var s0 = d.set || {};
       for(var key in P.set){ if(typeof s0[key] === 'string') P.set[key] = s0[key]; }
@@ -715,6 +749,7 @@ function answer(i){
   P.stats.n++;
   if(ok){ P.stats.c++; q.score++; delete P.miss[cur.id]; if(!P.srs[cur.id] || isDue(cur.id)) srsUp(cur.id); }
   else{ P.miss[cur.id] = 1; q.wrong.push(cur.id); srsDown(cur.id); }
+  (q.rec = q.rec || []).push({id:cur.id, ok:ok, t:cur.choices[i].t, a:cur.choices.filter(function(c){ return c.c; })[0].t});
   S.dirty = true; save();
   render('#qnext');
 }
@@ -722,16 +757,19 @@ function quizResult(){
   var q = S.quiz, total = q.qs.length;
   var h = '<section class="card"><h2 class="h2">結果</h2><p class="score">' + q.score + '<small> / ' + total + '</small></p>' +
     '<p class="lead" style="text-align:center">' + (q.score === total ? 'ぜんぶ正解です。すばらしい！' : q.score >= total * 0.7 ? 'よくできました。' : 'まちがえた言葉をもう一度見てみましょう。') + '</p>';
-  if(q.wrong.length){
-    h += '<h3 class="h2">まちがえた言葉</h3><ul class="wl">';
-    q.wrong.forEach(function(id){ var it = byId[id]; if(!it) return;
-      h += '<li><span class="w" lang="ja">' + esc(it.w) + '</span><span class="y" style="color:var(--accent)">' + esc(yomi(it)) + '</span><span class="si" lang="si">' + esc(it.si) + '</span></li>'; });
-    h += '</ul>';
-  }
-  h += '<div class="row"><button type="button" class="btn primary" data-act="qstart">もう一度</button>' +
-    (Object.keys(P.miss).length ? '<button type="button" class="btn" data-act="qmiss">間違えた語だけ出題</button>' : '') +
-    '<button type="button" class="btn ghost" data-act="qback">条件を変える</button></div></section>';
-  return h;
+  h += '</section>';
+  var rec = q.rec || [], bad = [], good = [], tx = function(v){ return q.mode === 'meaning' ? '<span class="si" lang="si" style="font-family:var(--f-si)">' + esc(v) + '</span>' : esc(v); };
+  rec.forEach(function(e, i){ if(byId[e.id]) (e.ok ? good : bad).push({e:e, n:i + 1, it:byId[e.id]}); });
+  if(bad.length) h += '<section class="card">' + missHead(bad.length) + bad.map(function(b){
+    return '<div class="rvq">' + rowHead(b.n, CATS[b.it.c][0], false) + '<div class="rq-t">' + (q.mode === 'word' ? '<span class="si" lang="si" style="font-family:var(--f-si)">' + esc(b.it.si) + '</span>' : '<b lang="ja">' + esc(b.it.w) + '</b>') + '</div>' +
+      ansRow(false, tx(b.e.t)) + ansRow(true, tx(b.e.a)) + '<dl class="facts">' + factRows(b.it, true) + '</dl></div>'; }).join('') + '</section>';
+  if(good.length) h += '<details class="fold" open><summary>⭕ <ruby>正解<rt>せいかい</rt></ruby>した<ruby>言葉<rt>ことば</rt></ruby>（' + good.length + '）</summary><div class="in"><ul class="okl">' +
+    good.map(function(g){ return '<li>' + g.n + '. <b lang="ja">' + esc(g.it.w) + '</b>　' + esc(yomi(g.it)) + '　<span class="si" lang="si">' + esc(g.it.si) + '</span></li>'; }).join('') + '</ul></div></details>';
+  var hm = Object.keys(P.miss).length;
+  h += '<div class="row">' + (hm ? '<button type="button" class="btn primary" data-act="qmiss">間違えた語だけ出題</button>' : '') +
+    '<button type="button" class="btn' + (hm ? '' : ' primary') + '" data-act="qstart">もう一度</button>' +
+    '<button type="button" class="btn ghost" data-act="qback">条件を変える</button></div>';
+  return '<div class="rs">' + h + '</div>';
 }
 
 /* ---------- list / search ---------- */
@@ -872,17 +910,20 @@ var PARTNAME = {A:'Aパート（午前）', B:'Bパート（午後）', C:'Cパ�
 function chapName(id){ for(var i = 0; i < CHAPS.length; i++){ if(CHAPS[i][0] === id) return CHAPS[i][1]; } return ''; }
 function chapQs(id){ var r = []; MQ.qs.forEach(function(q, i){ if(q[0] === id) r.push(i); }); return r; }
 function wrongQs(){ var r = []; MQ.qs.forEach(function(q, i){ if(P.tx.wrong[i]) r.push(i); }); return r; }
+/* そのテストの中で、まちがえた・迷った問題 */
+function badRecs(x){ return ((x && x.rec) || []).filter(function(e){ return !e.ok || e.m; }); }
 function startTest(mode, ch, n){
   var list;
-  if(mode === 'chap') list = chapQs(ch);
+  if(mode === 'miss'){ list = badRecs(S.tx).map(function(e){ return e.q; }); }
+  else if(mode === 'chap') list = chapQs(ch);
   else if(mode === 'wrong') list = wrongQs();
   else if(mode === 'new'){ var an = answeredSet(); list = []; MQ.qs.forEach(function(q, i){ if(!an[i]) list.push(i); }); list = list.slice(0, n || 10); }
   else if(mode === 'rand') list = shuffle(MQ.qs.map(function(q, i){ return i; })).slice(0, n || 10);
   else list = MQ.qs.map(function(q, i){ return i; });
   if(!list.length) return;
-  S.tx = {mode:mode, ch:ch || '', n:n || 0, m0:masteredSet(), unsure:false, list:list, i:0, pick:null, score:0, wrong:[], done:false, t0:Date.now(), st:Date.now(), rec:[], sent:false};
+  S.tx = {mode:mode, ch:ch || '', n:n || 0, m0:masteredSet(), w0:JSON.parse(JSON.stringify(P.tx.wrong)), unsure:false, list:list, i:0, pick:null, score:0, wrong:[], done:false, t0:Date.now(), st:Date.now(), rec:[], sent:false};
 }
-function txLabel(){ var x = S.tx; return x.mode === 'chap' ? x.ch + '　' + chapName(x.ch) : x.mode === 'wrong' ? '弱点リベンジ（まちがえた・迷った問題）' : x.mode === 'new' ? '未解答から' + x.list.length + '問' : x.mode === 'rand' ? '本番ランダム模擬（' + x.list.length + '問）' : '全' + MQ.qs.length + '問（通し）'; }
+function txLabel(){ var x = S.tx; return x.mode === 'chap' ? x.ch + '　' + chapName(x.ch) : x.mode === 'miss' ? 'まちがえた問題をもう一度' : x.mode === 'wrong' ? '弱点リベンジ（まちがえた・迷った問題）' : x.mode === 'new' ? '未解答から' + x.list.length + '問' : x.mode === 'rand' ? '本番ランダム模擬（' + x.list.length + '問）' : '全' + MQ.qs.length + '問（通し）'; }
 function furiCls(){ return P.set.furi === '1' ? '' : ' nofuri'; }
 function viewTest(){
   var x = S.tx;
@@ -910,7 +951,7 @@ function txHome(){
     '<button type="button" class="btn" data-act="tx-rand" data-v="10">本番ランダム模擬（10問）</button>' +
     '<button type="button" class="btn ghost" data-act="tx-all">全' + MQ.qs.length + '問を通して解く</button></div>' +
     '<p class="note">「迷った」を押して正解した問題も、弱点リベンジに残ります。自信をもって正解すると「マスター」になり、弱点リベンジには出ません。</p>' + glTable() + '</section>' +
-    '<section class="card"><h2 class="h2">ふりかえり</h2><p class="lead">これまでの<ruby>記録<rt>きろく</rt></ruby>から、<ruby>苦手<rt>にがて</rt></ruby>な<ruby>章<rt>しょう</rt></ruby>や、くりかえしまちがえる<ruby>問題<rt>もんだい</rt></ruby>を<ruby>見<rt>み</rt></ruby>られます。<ruby>記録<rt>きろく</rt></ruby>は このスマホの<ruby>中<rt>なか</rt></ruby>だけに<ruby>保存<rt>ほぞん</rt></ruby>されます。テストの<ruby>結果<rt>けっか</rt></ruby>画面で「<ruby>佐藤<rt>さとう</rt></ruby>さんに<ruby>送<rt>おく</rt></ruby>る」を<ruby>押<rt>お</rt></ruby>したときだけ、そのテストの<ruby>結果<rt>けっか</rt></ruby>が<ruby>佐藤<rt>さとう</rt></ruby>さんに<ruby>届<rt>とど</rt></ruby>きます。</p>' +
+    '<section class="card"><h2 class="h2">ふりかえり</h2><p class="lead">これまでの<ruby>記録<rt>きろく</rt></ruby>から、<ruby>苦手<rt>にがて</rt></ruby>な<ruby>章<rt>しょう</rt></ruby>や、くりかえしまちがえる<ruby>問題<rt>もんだい</rt></ruby>を<ruby>見<rt>み</rt></ruby>られます。<ruby>記録<rt>きろく</rt></ruby>は このスマホの<ruby>中<rt>なか</rt></ruby>だけに<ruby>保存<rt>ほぞん</rt></ruby>されます。テストの<ruby>結果<rt>けっか</rt></ruby>画面で「<ruby>佐藤<rt>さとう</rt></ruby>さんに<ruby>送<rt>おく</rt></ruby>る」を<ruby>押<rt>お</rt></ruby>したときだけ、<ruby>結果<rt>けっか</rt></ruby>（<ruby>前<rt>まえ</rt></ruby>に<ruby>送<rt>おく</rt></ruby>ったあとの<ruby>分<rt>ぶん</rt></ruby>も）が<ruby>佐藤<rt>さとう</rt></ruby>さんに<ruby>届<rt>とど</rt></ruby>きます。</p>' +
     '<div class="row"><button type="button" class="btn primary" data-act="tx-review"' + (P.tx.log.length ? '' : ' disabled') + '>ふりかえりを<ruby>見<rt>み</rt></ruby>る（' + P.tx.log.length + '<ruby>問<rt>もん</rt></ruby>の<ruby>記録<rt>きろく</rt></ruby>）</button></div></section>';
   ['A', 'B', 'C', 'D'].forEach(function(p){
     h += '<h2 class="h2 freeh">' + PARTNAME[p] + '</h2><ul class="chlist">';
@@ -957,10 +998,13 @@ function txAnswer(i){
   x.pick = i;
   var sec = Math.min(600, Math.round((Date.now() - (x.t0 || Date.now())) / 1000));
   var um = x.unsure ? 1 : 0;
-  P.tx.log.push({q:qi, p:i, ok:i === q[4] ? 1 : 0, t:sec, d:today(), m:um});
-  if(x.rec) x.rec.push({q:qi, p:i, ok:i === q[4] ? 1 : 0, t:sec, m:um});
+  var at = Date.now(), again = x.mode === 'miss';   /* at＝答えた時刻、r＝答えを見た直後の解き直し、h＝本番モード */
+  var le0 = {q:qi, p:i, ok:i === q[4] ? 1 : 0, t:sec, d:today(), m:um, at:at};
+  if(again) le0.r = 1; if(P.set.honban === '1') le0.h = 1;
+  P.tx.log.push(le0);
+  if(x.rec) x.rec.push({q:qi, p:i, ok:i === q[4] ? 1 : 0, t:sec, m:um, at:at});
   if(P.tx.log.length > 3000) P.tx.log = P.tx.log.slice(-3000);
-  if(i === q[4]){ x.score++; if(um) P.tx.wrong[qi] = 2; else delete P.tx.wrong[qi]; }
+  if(i === q[4]){ x.score++; if(um) P.tx.wrong[qi] = 2; else if(!again) delete P.tx.wrong[qi]; }
   else{ x.wrong.push(qi); P.tx.wrong[qi] = 1; }
   save(); render('#txnext');
 }
@@ -971,13 +1015,13 @@ function txUnsure(){
     var qi = x.list[x.i], q = MQ.qs[qi], um = x.unsure ? 1 : 0, le = P.tx.log[P.tx.log.length - 1], re2 = x.rec && x.rec[x.rec.length - 1];
     if(le && le.q === qi) le.m = um;
     if(re2 && re2.q === qi) re2.m = um;
-    if(x.pick === q[4]){ if(um) P.tx.wrong[qi] = 2; else delete P.tx.wrong[qi]; }
+    if(x.pick === q[4]){ if(um) P.tx.wrong[qi] = 2; else if(x.mode !== 'miss') delete P.tx.wrong[qi]; else P.tx.wrong[qi] = x.w0 && x.w0[qi] || 1; }
     save();
   }
   render(x.pick !== null ? '#txnext' : null);
 }
 function txFinish(){
-  var x = S.tx; x.done = true;
+  var x = S.tx; x.done = true; x.en = Date.now();
   if(x.mode === 'chap'){
     var b = P.tx.best[x.ch];
     if(!b || x.score > b.s) P.tx.best[x.ch] = {s:x.score, n:x.list.length, d:today()};
@@ -986,25 +1030,35 @@ function txFinish(){
   if(P.tx.hist.length > 40) P.tx.hist = P.tx.hist.slice(-40);
   save();
 }
+/* ---------- 結果画面：まちがい → 正解 → もう一度 → （一番下に）送る ---------- */
+function ansRow(ok, html){
+  return '<div class="rq-a ' + (ok ? 'ok' : 'ng') + '"><small>' + (ok ? '⭕ <ruby>正<rt>ただ</rt></ruby>しい<ruby>答<rt>こた</rt></ruby>え <span class="si" lang="si">නිවැරදි පිළිතුර</span>' : '❌ あなたの<ruby>答<rt>こた</rt></ruby>え <span class="si" lang="si">ඔබේ පිළිතුර</span>') + '</small><b lang="ja">' + html + '</b></div>';
+}
+function rowHead(n, tag, ok){ return '<div class="rq-h"><span>' + n + '. ' + esc(tag) + '</span><span>' + (ok ? '🤔 <ruby>正解<rt>せいかい</rt></ruby>（<ruby>迷<rt>まよ</rt></ruby>った）' : '❌ まちがい') + '</span></div>'; }
+function missHead(n){ return '<h2 class="h2 rq-h2"><ruby>見直<rt>みなお</rt></ruby>す<ruby>問題<rt>もんだい</rt></ruby>（' + n + '<ruby>問<rt>もん</rt></ruby>） <span class="si" lang="si">/ නැවත බලන්න</span></h2>'; }
+function txMissCard(e, n, open){
+  var qi = e.q, q = MQ.qs[qi];
+  return '<div class="rvq' + (e.ok ? ' un' : '') + '">' + rowHead(n, q[0] + ' ' + chapName(q[0]), e.ok) +
+    (isNegQ(q) ? '<span class="rq-neg">⚠️ ×（まちがい）をさがす<ruby>問題<rt>もんだい</rt></ruby></span>' : '') +
+    (q[1] >= 0 ? '<div class="case sm" lang="ja"><b>事例</b>' + MQ.cases[q[1]] + '</div>' : '') +
+    '<div class="rq-t" lang="ja">' + q[2] + '</div>' + (e.ok ? '' : ansRow(false, (e.p + 1) + '．' + q[3][e.p])) + ansRow(true, (q[4] + 1) + '．' + q[3][q[4]]) +
+    '<details class="ex-d"' + (open ? ' open' : '') + '><summary><ruby>解説<rt>かいせつ</rt></ruby> <span style="font-family:var(--f-si);font-weight:400" lang="si">&nbsp;/ පැහැදිලි කිරීම</span></summary><div class="rq-e"><p lang="ja">' + esc(q[5]) + '</p><p class="si" lang="si">' + esc(q[6]) + '</p>' + ytLink(qi) + '</div></details></div>';
+}
 function txResult(){
   var x = S.tx, n = x.list.length, pct = Math.round(x.score / n * 100);
+  var bad = [], good = [];
+  (x.rec || []).forEach(function(e, i){ (e.ok && !e.m ? good : bad).push({e:e, n:i + 1}); });
+  bad.sort(function(a, b){ return (a.e.ok - b.e.ok) || (a.n - b.n); });
   var h = '<section class="card"><h2 class="h2">' + esc(txLabel()) + '　結果</h2><p class="score">' + x.score + '<small> / ' + n + '（' + pct + '%）</small></p>' +
-    txMastLine() + '<p class="lead" style="text-align:center">' + (pct >= 80 ? 'よくできました。この章はよく理解できています。' : pct >= 60 ? '合格ラインの目安（60%）に届いています。まちがえた問題を見直しましょう。' : 'もう一度、要点まとめのこの章を読んでから挑戦しましょう。') + '</p>' +
-    '<div class="row"><button type="button" class="btn primary" data-act="tx-again">もう一度</button>' +
-    (x.wrong.length ? '<button type="button" class="btn" data-act="tx-wrong">弱点リベンジ</button>' : '') +
-    '<button type="button" class="btn ghost" data-act="tx-home">章を選ぶ</button></div></section>' + sendBox();
-  if(x.wrong.length){
-    h += '<section class="card' + furiCls() + '"><h3 class="h2">まちがえた問題</h3><ol class="wrongs">';
-    x.wrong.forEach(function(qi){
-      var q = MQ.qs[qi];
-      h += '<li>' + (q[1] >= 0 ? '<p class="case sm" lang="ja">' + MQ.cases[q[1]] + '</p>' : '') + '<p lang="ja">' + q[2] + '</p>' +
-        '<p class="ans" lang="ja">正しい答え：' + (q[4] + 1) + '　' + q[3][q[4]] + '</p>' +
-        '<p class="ex" lang="ja">' + esc(q[5]) + '</p>' +
-        '<details class="xs"><summary>解説（シンハラ語）を見る</summary><p class="si" lang="si">' + esc(q[6]) + '</p></details>' + ytExcerpt(qi) + ytLink(qi) + '</li>';
-    });
-    h += '</ol></section>';
-  }
-  return h;
+    (x.mode === 'miss' ? '<p class="lead" style="text-align:center">解き<ruby>直<rt>なお</rt></ruby>し、おつかれさまでした。これらの<ruby>問題<rt>もんだい</rt></ruby>は、<ruby>弱点<rt>じゃくてん</rt></ruby>リベンジに<ruby>残<rt>のこ</rt></ruby>します。<ruby>日<rt>ひ</rt></ruby>をおいて、もう<ruby>一度<rt>いちど</rt></ruby><ruby>解<rt>と</rt></ruby>きましょう。</p>' :
+      txMastLine() + '<p class="lead" style="text-align:center">' + (pct >= 80 ? 'よくできました！' : pct >= 60 ? '合格ラインの目安（60%）に届いています。まちがえた問題を見直しましょう。' : 'まちがえた所が、次のヒントになります。下の説明を読んでみましょう。') + '</p>') + '</section>';
+  if(bad.length) h += '<section class="card' + furiCls() + '">' + missHead(bad.length) + bad.map(function(b){ return txMissCard(b.e, b.n, bad.length <= 10); }).join('') + '</section>';
+  if(good.length) h += '<details class="fold' + furiCls() + '"' + (good.length <= 10 ? ' open' : '') + '><summary>⭕ <ruby>正解<rt>せいかい</rt></ruby>した<ruby>問題<rt>もんだい</rt></ruby>（' + good.length + '<ruby>問<rt>もん</rt></ruby>） <span class="si" lang="si">/ නිවැරදි ප්\u200dරශ්න</span></summary><div class="in"><ul class="okl">' +
+    good.map(function(g){ var q = MQ.qs[g.e.q]; return '<li lang="ja">' + g.n + '. ' + q[2] + '<br><b>⭕ ' + q[3][q[4]] + '</b></li>'; }).join('') + '</ul></div></details>';
+  h += '<div class="row">' + (bad.length ? '<button type="button" class="btn primary" data-act="tx-miss">まちがえた問題だけ もう一度</button>' : '') +
+    (x.mode === 'miss' ? '' : '<button type="button" class="btn' + (bad.length ? '' : ' primary') + '" data-act="tx-again">' + (x.mode === 'chap' ? 'この章をもう一度' : 'もう一度') + '</button>') +
+    '<button type="button" class="btn ghost" data-act="tx-home">テストを選ぶ</button></div>';
+  return '<div class="rs">' + h + sendBox() + '</div>';
 }
 function txMastLine(){
   var x = S.tx, now = masteredSet(), nw = {}, un = 0;
@@ -1014,7 +1068,7 @@ function txMastLine(){
 function txStats(){
   var per = {}, chap = {};
   P.tx.log.forEach(function(e){
-    var q = MQ.qs[e.q]; if(!q) return;
+    var q = MQ.qs[e.q]; if(!q || e.r) return;   /* 直後の解き直しは成績に入れない */
     var a = per[e.q] || (per[e.q] = {n:0, w:0, t:0, last:0});
     a.n++; a.t += e.t || 0; if(!e.ok) a.w++; a.last = e.ok;
     var c = chap[q[0]] || (chap[q[0]] = {n:0, w:0, t:0});
@@ -1102,7 +1156,7 @@ function fmtDT(ms){ var d = new Date(ms); return d.getFullYear() + '/' + pad2(d.
 function plain(html){ return String(html).replace(/<rt>[\s\S]*?<\/rt>/g, '').replace(/<rp>[\s\S]*?<\/rp>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(); }
 function txSendText(){
   var x = S.tx; if(!x) return '';
-  var n = x.list.length, rec = x.rec || [], now = Date.now(), min = Math.max(1, Math.round((now - (x.st || now)) / 60000));
+  var n = x.list.length, rec = x.rec || [], now = x.en || Date.now(), min = Math.max(1, Math.round((now - (x.st || now)) / 60000));
   var t = '【介護福祉士 専門用語帳 確認テスト】' + fmtDT(x.st || now) + '〜' + (fmtDT(now).slice(0, 10) === fmtDT(x.st || now).slice(0, 10) ? fmtDT(now).slice(11) : fmtDT(now)) + '\n';
   t += 'テスト：' + txLabel() + '\n';
   t += '結果：' + x.score + ' / ' + n + '（' + Math.round(x.score / n * 100) + '%）　かかった時間：約' + min + '分　ふりがな：' + (P.set.furi === '1' ? 'あり' : 'なし') + '\n';
@@ -1120,16 +1174,40 @@ function txSendText(){
     var q = MQ.qs[e.q], qt = plain(q[2]);
     t += [q[0], e.q + 1, e.ok ? '○' : '×', e.m ? '迷' : '-', isNegQ(q) ? '×問' : '-', e.p + 1, q[4] + 1, e.t, qt.length > 36 ? qt.slice(0, 36) + '…' : qt].join('|') + '\n';
   });
+  return t + txPendText();
+}
+/* 前に送ったあとの記録（週に1回の送信でも、間の勉強が届くように）。今回のテストの分は除く */
+var PEND_MAX = 350;
+function txPendText(){
+  var x = S.tx, cur = {}; ((x && x.rec) || []).forEach(function(e){ cur[e.at + '-' + e.q] = 1; });
+  var list = P.tx.log.filter(function(e){ return e.at && e.at > (P.tx.sent || 0) && !cur[e.at + '-' + e.q] && MQ.qs[e.q]; });
+  if(!list.length) return '';
+  var days = {}, first = list.filter(function(e){ return !e.r; }), ok = first.filter(function(e){ return e.ok; }).length;
+  list.forEach(function(e){ days[fmtDT(e.at).slice(0, 10)] = 1; });
+  var t = '\n■ 前に送ったあとの記録（今回の結果より前に解いた分）\n勉強した日：' + Object.keys(days).length + '日　問題数：' + first.length + '　正解：' + ok + (first.length ? '（' + Math.round(ok / first.length * 100) + '%）' : '') + '　ほかに解き直し：' + (list.length - first.length) + '問\n';
+  if(list.length > PEND_MAX){ t += '※多いので新しい' + PEND_MAX + '問だけのせています\n'; list = list.slice(-PEND_MAX); }
+  t += '日時|章|問題No|正誤|迷った|×さがす|選んだ答え|正しい答え|秒|モード|解き直し|問題（はじめの部分）\n';
+  list.forEach(function(e){
+    var q = MQ.qs[e.q], qt = plain(q[2]);
+    t += [fmtDT(e.at), q[0], e.q + 1, e.ok ? '○' : '×', e.m ? '迷' : '-', isNegQ(q) ? '×問' : '-', e.p + 1, q[4] + 1, e.t, e.h ? '本番' : '練習', e.r ? '解き直し' : '-', qt.length > 24 ? qt.slice(0, 24) + '…' : qt].join('|') + '\n';
+  });
   return t;
+}
+/* 名前は1回入れたらこのスマホに残る。2回目からは表示だけ */
+function nameBox(id){
+  var has = !!P.set.name;
+  return (has ? '<div class="sn-done"><span><ruby>名前<rt>なまえ</rt></ruby> <span class="si" lang="si">/ නම</span>： <b>' + esc(P.set.name) + '</b></span><button type="button" class="btn ghost" data-act="name-edit"><ruby>変<rt>か</rt></ruby>える / <span class="si" lang="si">වෙනස් කරන්න</span></button></div>' : '') +
+    '<div class="sn-edit"' + (has ? ' hidden' : '') + '><label class="sn-l" for="' + id + '"><ruby>名前<rt>なまえ</rt></ruby> <span class="si" lang="si">/ නම</span></label>' +
+    '<input id="' + id + '" class="sn-in" type="text" maxlength="40" autocomplete="name" value="' + esc(P.set.name || '') + '" placeholder="例：ワランガ">' +
+    '<p class="note"><ruby>名前<rt>なまえ</rt></ruby>を<ruby>書<rt>か</rt></ruby>くのは1<ruby>回<rt>かい</rt></ruby>だけです。<ruby>次<rt>つぎ</rt></ruby>からは<ruby>自動<rt>じどう</rt></ruby>で<ruby>入<rt>はい</rt></ruby>ります。 <span class="si" lang="si">/ නම ලියන්නේ එක වරක් පමණි. ඊළඟ වතාවේ සිට ස්වයංක්\u200dරීයව එයි.</span></p></div>';
 }
 function sendBox(){
   var x = S.tx; if(!x || !x.rec || !x.rec.length) return '';
-  return '<section class="sendbox"><b><ruby>佐藤<rt>さとう</rt></ruby>さんに<ruby>送<rt>おく</rt></ruby>る <span class="si" lang="si">/ සතෝ මහතාට යවන්න</span></b>' +
-    '<label class="sn-l" for="sendname"><ruby>名前<rt>なまえ</rt></ruby> <span class="si" lang="si">/ නම</span></label>' +
-    '<input id="sendname" class="sn-in" type="text" maxlength="40" autocomplete="name" value="' + esc(P.set.name || '') + '" placeholder="例：ワランガ">' +
-    '<button type="button" class="btn primary" id="sendbtn" data-act="sendres"' + (x.sent ? ' disabled>送りました ✓ / යැව්වා ✓' : '><ruby>送<rt>おく</rt></ruby>る ・ <span lang="si">යවන්න</span>') + '</button>' +
-    '<p class="note"><ruby>名前<rt>なまえ</rt></ruby>と、このテストの<ruby>結果<rt>けっか</rt></ruby>だけが、<ruby>佐藤<rt>さとう</rt></ruby>さんのメールに<ruby>届<rt>とど</rt></ruby>きます。<ruby>送<rt>おく</rt></ruby>るかどうかは、<ruby>自分<rt>じぶん</rt></ruby>で<ruby>決<rt>き</rt></ruby>めてください。<br><span lang="si">නම සහ මෙම පරීක්ෂණයේ ප්‍රතිඵලය පමණක් සතෝ මහතාගේ ඊමේල් එකට ලැබේ. යවනවාද නැද්ද කියා ඔබම තීරණය කරන්න.</span></p>' +
-    '<details><summary class="note"><ruby>送<rt>おく</rt></ruby>る<ruby>内容<rt>ないよう</rt></ruby>を<ruby>見<rt>み</rt></ruby>る</summary><pre lang="ja">' + esc(txSendText()) + '</pre></details></section>';
+  return '<details class="fold" id="sendfold"><summary><ruby>佐藤<rt>さとう</rt></ruby>さんに<ruby>送<rt>おく</rt></ruby>る <span class="si" lang="si">/ සතෝ මහතාට යවන්න</span><small>1<ruby>週間<rt>しゅうかん</rt></ruby>に1<ruby>回<rt>かい</rt></ruby>くらいで<ruby>十分<rt>じゅうぶん</rt></ruby>です <span class="si" lang="si">/ සතියකට වරක් ප්\u200dරමාණවත්</span></small></summary><div class="in">' + nameBox('sendname') +
+    '<button type="button" class="btn primary" id="sendbtn" data-act="sendres"' + (x.sent ? ' disabled>送りました ✓ / යැව්වා ✓' : '><ruby>送<rt>おく</rt></ruby>る ・ <span class="si" lang="si">යවන්න</span>') + '</button>' +
+    '<p class="note"><ruby>毎回<rt>まいかい</rt></ruby><ruby>送<rt>おく</rt></ruby>らなくても<ruby>大丈夫<rt>だいじょうぶ</rt></ruby>です。<ruby>前<rt>まえ</rt></ruby>に<ruby>送<rt>おく</rt></ruby>ったあとの<ruby>分<rt>ぶん</rt></ruby>も、いっしょに<ruby>届<rt>とど</rt></ruby>きます。<br><span class="si" lang="si">සෑම වතාවකම යැවීම අවශ්\u200dය නැත. කලින් යැවූ පසු කළ කොටස් ද එකටම ලැබේ.</span></p>' +
+    '<p class="note"><ruby>名前<rt>なまえ</rt></ruby>と、<ruby>確認<rt>かくにん</rt></ruby>テストの<ruby>結果<rt>けっか</rt></ruby>だけが<ruby>届<rt>とど</rt></ruby>きます。<ruby>送<rt>おく</rt></ruby>るかどうかは、<ruby>自分<rt>じぶん</rt></ruby>で<ruby>決<rt>き</rt></ruby>めてください。<br><span class="si" lang="si">නම සහ ප්\u200dරතිඵලය පමණක් ලැබේ. යවනවාද නැද්ද කියා ඔබම තීරණය කරන්න.</span></p>' +
+    '<details><summary class="note"><ruby>送<rt>おく</rt></ruby>る<ruby>内容<rt>ないよう</rt></ruby>を<ruby>見<rt>み</rt></ruby>る</summary><pre lang="ja">' + esc(txSendText()) + '</pre></details></div></details>';
 }
 function sendResult(){
   var x = S.tx, nm = $('#sendname'), btn = $('#sendbtn');
@@ -1137,11 +1215,11 @@ function sendResult(){
   var name = nm.value.trim();
   if(!name){ toast('名前を書いてください。 / නම ලියන්න.'); nm.focus(); return; }
   P.set.name = name; save();
-  var text = txSendText();
+  var text = txSendText(), now = Date.now();
   btn.disabled = true; btn.textContent = '送っています… / යවමින්…';
   fetch(SEND_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'},
     body: JSON.stringify({name:name, app:SEND_APP, text:text})})
-  .then(function(){ x.sent = true; btn.textContent = '送りました ✓ / යැව්වා ✓'; toast('送りました。ありがとうございます。 / යැව්වා. ස්තූතියි.'); })
+  .then(function(){ x.sent = true; P.tx.sent = now; save(); btn.textContent = '送りました ✓ / යැව්වා ✓'; toast('送りました。ありがとうございます。 / යැව්වා. ස්තූතියි.'); })
   .catch(function(){ btn.disabled = false; btn.textContent = 'もう一度送る / නැවත යවන්න'; toast('送れませんでした。インターネットを確かめてください。'); });
 }
 
@@ -1188,6 +1266,8 @@ document.addEventListener('click', function(e){
     case 'furi': P.set.furi = v; save(); render(); break;
     case 'tx-chap': S.txRev = false; startTest('chap', v); render(); window.scrollTo(0, 0); break;
     case 'tx-wrong': S.txRev = false; startTest('wrong'); render(); window.scrollTo(0, 0); break;
+    case 'tx-miss': startTest('miss'); render(); window.scrollTo(0, 0); break;
+    case 'name-edit': var sd = b.closest('.sn-done'); sd.hidden = true; sd.nextElementSibling.hidden = false; sd.nextElementSibling.querySelector('input').focus(); break;
     case 'tx-all': startTest('all'); render(); window.scrollTo(0, 0); break;
     case 'tx-choice': txAnswer(parseInt(b.dataset.i, 10)); break;
     case 'tx-next':
