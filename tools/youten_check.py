@@ -9,7 +9,10 @@
 new.json は配列。1件の形：
  {"no":5, "date":"2026-12-21",
   "trap_ja":"まちがえやすい所", "trap_si":"そのシンハラ語",
-  "point_ja":"正しい覚え方",   "point_si":"そのシンハラ語"}
+  "point_ja":"正しい覚え方",   "point_si":"そのシンハラ語",
+  "mark":["教科書の本文の言葉", ...]}
+mark は、教科書の本文で赤文字にする所。show で出る「教科書の本文」の行から、その行だけに
+ある言葉をそのまま写す（1〜4か所）。合う所がなければ [] にする（説明だけが項目の終わりに出る）。
 ふりがなは {漢字|かんじ} と書く。_ja の漢字には必ずふりがなを付ける。
 置き場所（sec）は問題Noから自動で決まる。HTMLタグは使えない。
 """
@@ -40,6 +43,21 @@ def section(no, yref):
     return '%s-%d' % tuple(yref[no - 1][:2]) if no <= len(yref) else 's12-2'
 
 
+def lines(sec):
+    """教科書のその項目の本文を、1行（li・p・表の1行）ずつ、ふりがなとシンハラ語を除いて返す。"""
+    h = read('youten.html')
+    a = h.index('<h3 id="%s"' % sec)
+    a = h.index('</h3>', a) + 5
+    ends = [x for x in (h.find('<h3 ', a), h.find('<p class="totop"', a)) if x > 0]
+    out = []
+    for m in re.finditer(r'<(li|p|tr)\b[^>]*>(.*?)</\1>', h[a:min(ends)], re.S):
+        t = ''.join(re.findall(r'<span class="ja">(.*?)</span>', m.group(2), re.S))
+        t = re.sub(r'<[^>]+>', '', re.sub(r'<rt>.*?</rt>', '', t))
+        if t.strip():
+            out.append(t)
+    return out
+
+
 def load():
     return json.loads(read('youten-check.json'))
 
@@ -57,13 +75,21 @@ def check(items):
         if no in seen:
             errs.append(tag + '二重に載っている')
         seen.add(no)
-        if set(it) != {'no', 'date', 'sec', *TEXT}:
+        if set(it) != {'no', 'date', 'sec', 'mark', *TEXT}:
             errs.append(tag + '項目の過不足 %s' % sorted(it))
             continue
         if it['sec'] != section(no, yref) or it['sec'] not in ids:
             errs.append(tag + '置き場所がちがう ' + str(it['sec']))
         if not re.fullmatch(r'\d{4}-\d\d-\d\d', str(it['date'])):
             errs.append(tag + '日付の形がちがう')
+        if not isinstance(it['mark'], list) or len(it['mark']) > 4:
+            errs.append(tag + 'mark は4か所までの配列にする')
+        elif it['sec'] in ids:
+            body = lines(it['sec'])
+            for w in it['mark']:
+                n = sum(w in b for b in body) if isinstance(w, str) and w else 0
+                if n != 1:
+                    errs.append(tag + 'mark「%s」が本文の%d行にある（1行だけに合う言葉にする）' % (w, n))
         for k in TEXT:
             v = it[k]
             if not isinstance(v, str) or not v.strip():
@@ -96,7 +122,11 @@ def main(a):
             print(plain(q[2]))
             for i, o in enumerate(q[3], 1):
                 print(' %s%d. %s' % ('◎' if i == q[4] + 1 else '　', i, plain(o)))
-            print('解説:', q[5], '\nSI:', q[6], '\n')
+            print('解説:', q[5], '\nSI:', q[6])
+            print('教科書の本文:')
+            for b in lines(section(no, yref)):
+                print('  ・' + b)
+            print()
     elif cmd == 'add':
         d = load()
         yref = book()[1]

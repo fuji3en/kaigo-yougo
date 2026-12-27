@@ -103,13 +103,18 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--sub);font-s
 }
 </style>
 <style>h3[id]{scroll-margin-top:72px}h3[id]:target{background:#FFF3C4;color:#18212B;border-radius:6px;box-shadow:0 0 0 6px #FFF3C4;animation:ythl 2.5s ease-out 1}@keyframes ythl{from{box-shadow:0 0 0 10px #FFD54A}}</style><style>
-.yc-box{border:2px solid #c79a1e;background:#fff9e6;border-radius:12px;padding:10px 14px;margin:14px 0;break-inside:avoid}
-.yc-head{font-weight:700;color:#7a5a00;margin:0 0 4px}
-.yc-item{border-top:1px dashed #dcc06a;padding:8px 0 4px;scroll-margin-top:90px}
+.yc-red .ja,.yc-red .ja *,.yc-red .si,.yc-red .si *{color:#d0021b!important}
+.yc-red .ja{font-weight:700}
+.yc-tag{display:inline-block;background:#d0021b;color:#fff;font-size:12px;font-weight:700;line-height:1.5;border-radius:6px;padding:2px 8px;margin:2px 0}
+.yc-tag,.yc-red,.yc-item{scroll-margin-top:110px}
+.yc-row td{padding:0 6px!important;border:0}
+.yc-row td::before{content:none!important}
+.yc-row{border:0!important;box-shadow:none!important;background:none!important;padding:0!important}
+.yc-box{border:2px solid #d0021b;background:#fff5f5;border-radius:12px;padding:8px 14px;margin:8px 0 14px;break-inside:avoid}
+.yc-head{font-weight:700;color:#d0021b;margin:0 0 4px}
 .yc-item p{margin:4px 0}
 .yc-x,.yc-o{font-weight:700;margin-right:.3em}
-.yc-x{color:#b5532a}.yc-o{color:#2e7d4f}
-.yc-date{font-size:12px;color:#6b5a20}
+.yc-x{color:#d0021b}.yc-o{color:#2e7d4f}
 .yc-new li{margin:4px 0}
 </style>
 </head>
@@ -2772,25 +2777,46 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--sub);font-s
   s.onclick=function(){var big=s.getAttribute('aria-pressed')!=='true';applySize(big);set('yt_big',big?'1':'0')};
 })();
 </script>
-<script>(function(){function go(){var h=location.hash;if(!h||h.length<2)return;var el=document.getElementById(decodeURIComponent(h.slice(1)));if(el)el.scrollIntoView({block:'start'});}window.addEventListener('load',function(){go();setTimeout(go,400);setTimeout(go,1200);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);});window.addEventListener('hashchange',go);})();</script><script>/* 要点チェック：youten-check.json を読んで、各項目の終わりに表示する */
+<script>(function(){function go(){var h=location.hash;if(!h||h.length<2)return;var el=document.getElementById(decodeURIComponent(h.slice(1)));if(el)el.scrollIntoView({block:'start'});}window.addEventListener('load',function(){go();setTimeout(go,400);setTimeout(go,1200);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);});window.addEventListener('hashchange',go);})();</script><script>/* 要点チェック：youten-check.json を読んで、本文のまちがえやすい所を赤文字にし、すぐ下に説明を出す */
 (function(){
   function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function rb(t){return esc(t).replace(/\{([^{}|]+)\|([^{}|]+)\}/g,'<ruby>$1<rt>$2</rt></ruby>')}
   function two(ja,si){return '<span class="ja">'+rb(ja)+'</span><span class="si">'+rb(si)+'</span>'}
-  var HEAD='<p class="yc-head"><span class="ja">✏️ '+rb('{要点|ようてん}チェック（まちがえやすい{所|ところ}）')+'</span><span class="si">වැදගත් කරුණු පරීක්ෂාව (නිතර වරදින තැන්)</span></p>';
+  var HEAD='<p class="yc-head"><span class="ja">✏️ '+rb('{要点|ようてん}チェック：ここをまちがえやすい')+'</span><span class="si">වැදගත් කරුණු පරීක්ෂාව (නිතර වරදින තැන්)</span></p>';
   function item(i){
-    var d=i.date.split('-');
-    return '<div class="yc-item" id="yc-'+(+i.no)+'"><p><span class="yc-x">×</span>'+two(i.trap_ja,i.trap_si)+'</p><p><span class="yc-o">○</span>'+two(i.point_ja,i.point_si)+'</p><div class="yc-date">'+(+d[0])+'/'+(+d[1])+'/'+(+d[2])+'</div></div>';
+    return '<div class="yc-item"><p><span class="yc-x">×</span>'+two(i.trap_ja,i.trap_si)+'</p><p><span class="yc-o">○</span>'+two(i.point_ja,i.point_si)+'</p></div>';
+  }
+  function plain(l){
+    return [].map.call(l.querySelectorAll('.ja'),function(x){x=x.cloneNode(true);[].forEach.call(x.querySelectorAll('rt'),function(r){r.remove()});return x.textContent}).join('');
   }
   function show(list){
-    var by={};
-    list.forEach(function(i){(by[i.sec]=by[i.sec]||[]).push(i)});
-    Object.keys(by).forEach(function(sec){
-      var h=document.getElementById(sec); if(!h) return;
-      var e=h.nextElementSibling;
-      while(e && e.tagName!=='H3' && !e.classList.contains('totop')) e=e.nextElementSibling;
-      var b=document.createElement('div'); b.className='yc-box'; b.innerHTML=HEAD+by[sec].map(item).join('');
-      h.parentNode.insertBefore(b,e);
+    list.forEach(function(i){
+      var h=document.getElementById(i.sec); if(!h) return;
+      var sib=[],e=h.nextElementSibling;
+      while(e && e.tagName!=='H3' && !e.classList.contains('totop')){ if(!e.classList.contains('yc-box')) sib.push(e); e=e.nextElementSibling; }
+      var after=null,first=null;
+      (i.mark||[]).forEach(function(w){
+        sib.forEach(function(b){
+          var ls=b.matches('p')?[b]:[].slice.call(b.querySelectorAll('li,p,tr'));
+          ls.forEach(function(l){
+            if(plain(l).indexOf(w)<0) return;
+            l.classList.add('yc-red');
+            if(!first || (first.compareDocumentPosition(l)&2)) first=l;
+            if(!after || (after.compareDocumentPosition(b)&4)) after=b;
+          });
+        });
+      });
+      var box=document.createElement('div'); box.className='yc-box'; box.innerHTML=HEAD+item(i);
+      if(first){
+        var t=document.createElement('div'); t.className='yc-tag'; t.id='yc-'+(+i.no); t.innerHTML='⚠ まちがえやすい'; t.style.marginRight='6px';
+        var c=first.tagName==='TR'?first.cells[0]:first; c.insertBefore(t,c.firstChild);
+        if(first.tagName==='TR'){
+          var row=document.createElement('tr'),td=document.createElement('td'); td.colSpan=first.cells.length; td.appendChild(box); row.className='yc-row'; row.appendChild(td);
+          first.parentNode.insertBefore(row,first.nextSibling); return;
+        }
+        while(after.nextElementSibling && after.nextElementSibling.classList.contains('yc-box')) after=after.nextElementSibling;
+        after.parentNode.insertBefore(box,after.nextSibling);
+      } else { box.id='yc-'+(+i.no); h.parentNode.insertBefore(box,e); }
     });
     var toc=document.getElementById('toc');
     if(toc && list.length){
