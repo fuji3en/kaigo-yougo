@@ -102,7 +102,17 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--sub);font-s
   footer{padding:0}
 }
 </style>
-<style>h3[id]{scroll-margin-top:72px}h3[id]:target{background:#FFF3C4;color:#18212B;border-radius:6px;box-shadow:0 0 0 6px #FFF3C4;animation:ythl 2.5s ease-out 1}@keyframes ythl{from{box-shadow:0 0 0 10px #FFD54A}}</style></head>
+<style>h3[id]{scroll-margin-top:72px}h3[id]:target{background:#FFF3C4;color:#18212B;border-radius:6px;box-shadow:0 0 0 6px #FFF3C4;animation:ythl 2.5s ease-out 1}@keyframes ythl{from{box-shadow:0 0 0 10px #FFD54A}}</style><style>
+.yc-box{border:2px solid #c79a1e;background:#fff9e6;border-radius:12px;padding:10px 14px;margin:14px 0;break-inside:avoid}
+.yc-head{font-weight:700;color:#7a5a00;margin:0 0 4px}
+.yc-item{border-top:1px dashed #dcc06a;padding:8px 0 4px;scroll-margin-top:90px}
+.yc-item p{margin:4px 0}
+.yc-x,.yc-o{font-weight:700;margin-right:.3em}
+.yc-x{color:#b5532a}.yc-o{color:#2e7d4f}
+.yc-date{font-size:12px;color:#6b5a20}
+.yc-new li{margin:4px 0}
+</style>
+</head>
 <body>
 <div id="top"></div>
 <div class="bar"><div class="bar-in">
@@ -2762,5 +2772,37 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--sub);font-s
   s.onclick=function(){var big=s.getAttribute('aria-pressed')!=='true';applySize(big);set('yt_big',big?'1':'0')};
 })();
 </script>
-<script>(function(){function go(){var h=location.hash;if(!h||h.length<2)return;var el=document.getElementById(decodeURIComponent(h.slice(1)));if(el)el.scrollIntoView({block:'start'});}window.addEventListener('load',function(){go();setTimeout(go,400);setTimeout(go,1200);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);});window.addEventListener('hashchange',go);})();</script></body>
+<script>(function(){function go(){var h=location.hash;if(!h||h.length<2)return;var el=document.getElementById(decodeURIComponent(h.slice(1)));if(el)el.scrollIntoView({block:'start'});}window.addEventListener('load',function(){go();setTimeout(go,400);setTimeout(go,1200);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);});window.addEventListener('hashchange',go);})();</script><script>/* 要点チェック：youten-check.json を読んで、各項目の終わりに表示する */
+(function(){
+  function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function rb(t){return esc(t).replace(/\{([^{}|]+)\|([^{}|]+)\}/g,'<ruby>$1<rt>$2</rt></ruby>')}
+  function two(ja,si){return '<span class="ja">'+rb(ja)+'</span><span class="si">'+rb(si)+'</span>'}
+  var HEAD='<p class="yc-head"><span class="ja">✏️ '+rb('{要点|ようてん}チェック（まちがえやすい{所|ところ}）')+'</span><span class="si">වැදගත් කරුණු පරීක්ෂාව (නිතර වරදින තැන්)</span></p>';
+  function item(i){
+    var d=i.date.split('-');
+    return '<div class="yc-item" id="yc-'+(+i.no)+'"><p><span class="yc-x">×</span>'+two(i.trap_ja,i.trap_si)+'</p><p><span class="yc-o">○</span>'+two(i.point_ja,i.point_si)+'</p><div class="yc-date">'+(+d[0])+'/'+(+d[1])+'/'+(+d[2])+'</div></div>';
+  }
+  function show(list){
+    var by={};
+    list.forEach(function(i){(by[i.sec]=by[i.sec]||[]).push(i)});
+    Object.keys(by).forEach(function(sec){
+      var h=document.getElementById(sec); if(!h) return;
+      var e=h.nextElementSibling;
+      while(e && e.tagName!=='H3' && !e.classList.contains('totop')) e=e.nextElementSibling;
+      var b=document.createElement('div'); b.className='yc-box'; b.innerHTML=HEAD+by[sec].map(item).join('');
+      h.parentNode.insertBefore(b,e);
+    });
+    var toc=document.getElementById('toc');
+    if(toc && list.length){
+      var n=list.slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0}).slice(0,5);
+      var t=document.createElement('div'); t.className='yc-box yc-new';
+      t.innerHTML='<p class="yc-head"><span class="ja">✏️ '+rb('{新|あたら}しい{要点|ようてん}チェック')+'</span><span class="si">අලුත් වැදගත් කරුණු පරීක්ෂාව</span></p><ul>'+n.map(function(i){
+        var h=document.getElementById(i.sec); return h?'<li><a href="#yc-'+(+i.no)+'">'+h.innerHTML+'</a></li>':''}).join('')+'</ul>';
+      toc.parentNode.insertBefore(t,toc);
+    }
+    if(location.hash.length>1){var g=document.getElementById(decodeURIComponent(location.hash.slice(1))); if(g) g.scrollIntoView({block:'start'})}
+  }
+  fetch('youten-check.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok) throw 0; return r.json()}).then(function(d){show(d.items||[])}).catch(function(){});
+})();</script>
+</body>
 </html>
